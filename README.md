@@ -60,3 +60,5 @@ client data; PoCs that need a Windows-only target are queued for manual lab work
 | 2026-12-17 | [CVE-2026-130526](CVE-2026-130526/README.md) | closed source (closed) | RELEASED | [CVE-2026-130526.yaml](CVE-2026-130526/CVE-2026-130526.yaml) |
 | 2026-12-17 | [CVE-2023-46604](CVE-2023-46604/README.md) | apache/activemq (app) | WITHDRAWN (duplicate of nuclei-templates javascript/cves/2023/CVE-2023-46604.yaml) | - |
 | 2026-12-17 | [apache-modmime-pathinfo-source-disclosure](extended/apache-modmime-pathinfo-source-disclosure/README.md) | apache/httpd (extended, config-gated) | VALIDATED | [template](extended/apache-modmime-pathinfo-source-disclosure/apache-modmime-pathinfo-source-disclosure.yaml) |
+| 2026-12-17 | [CVE-2026-23918](CVE-2026-23918/README.md) | closed source (closed) | VALIDATED (release pending) | - |
+| 2026-12-17 | [CVE-2026-23918](CVE-2026-23918/README.md) | closed source (closed) | RELEASED | [CVE-2026-23918.yaml](CVE-2026-23918/CVE-2026-23918.yaml) |
