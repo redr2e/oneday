@@ -54,20 +54,15 @@ client data; PoCs that need a Windows-only target are queued for manual lab work
 | 2026-12-17 | [CVE-2026-154382](CVE-2026-154382/README.md) | langhuihui/monibuca (app) | RELEASED | [CVE-2026-154382.yaml](CVE-2026-154382/CVE-2026-154382.yaml) |
 | 2026-12-17 | [CVE-2026-65637](CVE-2026-65637/README.md) | apache/tomcat (app) | RELEASED | [CVE-2026-65637.yaml](CVE-2026-65637/CVE-2026-65637.yaml) |
 | 2026-12-17 | [CVE-2026-151884](CVE-2026-151884/README.md) | BaaRai/ARTEX (app) | VALIDATED (release pending) | - |
-| 2026-12-17 | [CVE-2023-46604](CVE-2023-46604/README.md) | apache/activemq (app) | VALIDATED (release pending) | - |
 | 2026-12-17 | [CVE-2023-46604](CVE-2023-46604/README.md) | apache/activemq (app) | RELEASED | [CVE-2023-46604.yaml](CVE-2023-46604/CVE-2023-46604.yaml) |
-| 2026-12-17 | [CVE-2026-130526](CVE-2026-130526/README.md) | closed source (closed) | VALIDATED (release pending) | - |
 | 2026-12-17 | [CVE-2026-130526](CVE-2026-130526/README.md) | closed source (closed) | RELEASED | [CVE-2026-130526.yaml](CVE-2026-130526/CVE-2026-130526.yaml) |
 | 2026-12-17 | [CVE-2023-46604](CVE-2023-46604/README.md) | apache/activemq (app) | WITHDRAWN (duplicate of nuclei-templates javascript/cves/2023/CVE-2023-46604.yaml) | - |
 | 2026-12-17 | [apache-modmime-pathinfo-source-disclosure](extended/apache-modmime-pathinfo-source-disclosure/README.md) | apache/httpd (extended, config-gated) | VALIDATED | [template](extended/apache-modmime-pathinfo-source-disclosure/apache-modmime-pathinfo-source-disclosure.yaml) |
-| 2026-12-17 | [CVE-2026-23918](CVE-2026-23918/README.md) | closed source (closed) | VALIDATED (release pending) | - |
 | 2026-12-17 | [CVE-2026-23918](CVE-2026-23918/README.md) | closed source (closed) | RELEASED | [CVE-2026-23918.yaml](CVE-2026-23918/CVE-2026-23918.yaml) |
 | 2026-12-17 | [CVE-2026-142748](CVE-2026-142748/README.md) | microsoft/iis (extended, own research) | VALIDATED | [approots](CVE-2026-142748/CVE-2026-142748-approots.yaml), [page](CVE-2026-142748/CVE-2026-142748-page.yaml) |
 | 2026-12-17 | [CVE-2026-105519](CVE-2026-105519/README.md) | microsoft/iis (extended, own research) | VALIDATED | [fileread](CVE-2026-105519/CVE-2026-105519-fileread.yaml) |
-| 2026-12-17 | [CVE-2026-149330](CVE-2026-149330/README.md) | closed source (closed) | VALIDATED (release pending) | - |
 | 2026-12-17 | [CVE-2026-149330](CVE-2026-149330/README.md) | closed source (closed) | RELEASED | [CVE-2026-149330.yaml](CVE-2026-149330/CVE-2026-149330.yaml) |
 | 2026-12-17 | [CVE-2026-149334](CVE-2026-149334/README.md) | closed source (closed) | DRAFT | [draft](CVE-2026-149334/CVE-2026-149334.draft.yaml) |
-| 2026-12-17 | [CVE-2026-146805](CVE-2026-146805/README.md) | closed source (closed) | PARTIAL (release pending) | - |
 | 2026-12-17 | [CVE-2026-146805](CVE-2026-146805/README.md) | closed source (closed) | RELEASED | [CVE-2026-146805.yaml](CVE-2026-146805/CVE-2026-146805.yaml) |
 | 2026-12-17 | [CVE-2026-146807](CVE-2026-146807/README.md) | closed source (closed) | DRAFT | [draft](CVE-2026-146807/CVE-2026-146807.draft.yaml) |
 | 2026-12-17 | [CVE-2026-135352](CVE-2026-135352/README.md) | microsoft/msquic (app) | BLOCKED | - |
