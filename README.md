@@ -64,3 +64,10 @@ client data; PoCs that need a Windows-only target are queued for manual lab work
 | 2026-12-17 | [CVE-2026-23918](CVE-2026-23918/README.md) | closed source (closed) | RELEASED | [CVE-2026-23918.yaml](CVE-2026-23918/CVE-2026-23918.yaml) |
 | 2026-12-17 | [CVE-2026-142748](CVE-2026-142748/README.md) | microsoft/iis (extended, own research) | VALIDATED | [approots](CVE-2026-142748/CVE-2026-142748-approots.yaml), [page](CVE-2026-142748/CVE-2026-142748-page.yaml) |
 | 2026-12-17 | [CVE-2026-105519](CVE-2026-105519/README.md) | microsoft/iis (extended, own research) | VALIDATED | [fileread](CVE-2026-105519/CVE-2026-105519-fileread.yaml) |
+| 2026-12-17 | [CVE-2026-149330](CVE-2026-149330/README.md) | closed source (closed) | VALIDATED (release pending) | - |
+| 2026-12-17 | [CVE-2026-149330](CVE-2026-149330/README.md) | closed source (closed) | RELEASED | [CVE-2026-149330.yaml](CVE-2026-149330/CVE-2026-149330.yaml) |
+| 2026-12-17 | [CVE-2026-149334](CVE-2026-149334/README.md) | closed source (closed) | DRAFT | [draft](CVE-2026-149334/CVE-2026-149334.draft.yaml) |
+| 2026-12-17 | [CVE-2026-146805](CVE-2026-146805/README.md) | closed source (closed) | PARTIAL (release pending) | - |
+| 2026-12-17 | [CVE-2026-146805](CVE-2026-146805/README.md) | closed source (closed) | RELEASED | [CVE-2026-146805.yaml](CVE-2026-146805/CVE-2026-146805.yaml) |
+| 2026-12-17 | [CVE-2026-146807](CVE-2026-146807/README.md) | closed source (closed) | DRAFT | [draft](CVE-2026-146807/CVE-2026-146807.draft.yaml) |
+| 2026-12-17 | [CVE-2026-135352](CVE-2026-135352/README.md) | microsoft/msquic (app) | BLOCKED | - |
