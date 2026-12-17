@@ -62,3 +62,5 @@ client data; PoCs that need a Windows-only target are queued for manual lab work
 | 2026-12-17 | [apache-modmime-pathinfo-source-disclosure](extended/apache-modmime-pathinfo-source-disclosure/README.md) | apache/httpd (extended, config-gated) | VALIDATED | [template](extended/apache-modmime-pathinfo-source-disclosure/apache-modmime-pathinfo-source-disclosure.yaml) |
 | 2026-12-17 | [CVE-2026-23918](CVE-2026-23918/README.md) | closed source (closed) | VALIDATED (release pending) | - |
 | 2026-12-17 | [CVE-2026-23918](CVE-2026-23918/README.md) | closed source (closed) | RELEASED | [CVE-2026-23918.yaml](CVE-2026-23918/CVE-2026-23918.yaml) |
+| 2026-12-17 | [CVE-2026-142748](CVE-2026-142748/README.md) | microsoft/iis (extended, own research) | VALIDATED | [approots](CVE-2026-142748/CVE-2026-142748-approots.yaml), [page](CVE-2026-142748/CVE-2026-142748-page.yaml) |
+| 2026-12-17 | [CVE-2026-105519](CVE-2026-105519/README.md) | microsoft/iis (extended, own research) | VALIDATED | [fileread](CVE-2026-105519/CVE-2026-105519-fileread.yaml) |
