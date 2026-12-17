@@ -1,0 +1,129 @@
+id: apache-modmime-pathinfo-source-disclosure
+
+info:
+  name: Apache httpd ModMimeUsePathInfo - Script Source Disclosure via Path Info
+  author: oneday
+  severity: medium
+  description: |
+    Detects script source disclosure on Apache httpd caused by a non-default, configuration-gated
+    combination: `ModMimeUsePathInfo On`, `AcceptPathInfo On`, and an extension-based handler
+    mapping for the script (`AddHandler`/`AddType`, e.g. `AddType application/x-httpd-php .php`,
+    `AddHandler cgi-script .php .cgi`). With `ModMimeUsePathInfo On`, mod_mime derives the
+    extension only from the last path-info segment, so a request such as `/index.php/<random>`
+    loses the handler and the core handler serves the raw script file. Handlers bound with
+    `SetHandler` (in `<Files>`/`<FilesMatch>`/`<Location>`, PHP-FPM `proxy:fcgi`, AEM
+    `dispatcher-handler`) are not affected, and `ModMimeUsePathInfo` defaults to Off. The check is
+    read-only: it requests a few common entry scripts with and without an extension-less path-info
+    segment and reports only when the path-info response contains raw source (`<?php` or a shebang
+    at the start of the body) that the plain request does not.
+  impact: |
+    Unauthenticated disclosure of server-side script source, which can expose credentials,
+    connection strings and application logic.
+  remediation: |
+    Keep `ModMimeUsePathInfo Off` unless required, bind script handlers with `SetHandler` inside
+    `<FilesMatch>` instead of `AddHandler`/`AddType`, or disable `AcceptPathInfo` for script directories.
+  reference:
+    - https://httpd.apache.org/docs/2.4/mod/mod_mime.html#modmimeusepathinfo
+    - https://httpd.apache.org/docs/2.4/mod/core.html#acceptpathinfo
+  classification:
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N
+    cvss-score: 5.3
+    cwe-id: CWE-540
+  metadata:
+    verified: true
+    max-request: 10
+    shodan-query: 'server: "apache"'
+  tags: oneday,oneday-extended,apache,misconfig,exposure
+
+flow: http(1) || http(2) || http(3) || http(4) || http(5)
+
+http:
+  - raw:
+      - |
+        GET /index.php HTTP/1.1
+        Host: {{Hostname}}
+
+      - |
+        GET /index.php/{{randstr}} HTTP/1.1
+        Host: {{Hostname}}
+
+    req-condition: true
+    matchers:
+      - type: dsl
+        dsl:
+          - 'status_code_2 == 200'
+          - 'status_code_1 != 404'
+          - '(regex("^\\s*(\\xef\\xbb\\xbf)?<\\?php", body_2) && !contains(body_1, "<?php")) || (regex("^#!\\s*/", body_2) && !regex("^#!\\s*/", body_1))'
+        condition: and
+
+  - raw:
+      - |
+        GET /wp-login.php HTTP/1.1
+        Host: {{Hostname}}
+
+      - |
+        GET /wp-login.php/{{randstr}} HTTP/1.1
+        Host: {{Hostname}}
+
+    req-condition: true
+    matchers:
+      - type: dsl
+        dsl:
+          - 'status_code_2 == 200'
+          - 'status_code_1 != 404'
+          - '(regex("^\\s*(\\xef\\xbb\\xbf)?<\\?php", body_2) && !contains(body_1, "<?php")) || (regex("^#!\\s*/", body_2) && !regex("^#!\\s*/", body_1))'
+        condition: and
+
+  - raw:
+      - |
+        GET /info.php HTTP/1.1
+        Host: {{Hostname}}
+
+      - |
+        GET /info.php/{{randstr}} HTTP/1.1
+        Host: {{Hostname}}
+
+    req-condition: true
+    matchers:
+      - type: dsl
+        dsl:
+          - 'status_code_2 == 200'
+          - 'status_code_1 != 404'
+          - '(regex("^\\s*(\\xef\\xbb\\xbf)?<\\?php", body_2) && !contains(body_1, "<?php")) || (regex("^#!\\s*/", body_2) && !regex("^#!\\s*/", body_1))'
+        condition: and
+
+  - raw:
+      - |
+        GET /phpinfo.php HTTP/1.1
+        Host: {{Hostname}}
+
+      - |
+        GET /phpinfo.php/{{randstr}} HTTP/1.1
+        Host: {{Hostname}}
+
+    req-condition: true
+    matchers:
+      - type: dsl
+        dsl:
+          - 'status_code_2 == 200'
+          - 'status_code_1 != 404'
+          - '(regex("^\\s*(\\xef\\xbb\\xbf)?<\\?php", body_2) && !contains(body_1, "<?php")) || (regex("^#!\\s*/", body_2) && !regex("^#!\\s*/", body_1))'
+        condition: and
+
+  - raw:
+      - |
+        GET /index.cgi HTTP/1.1
+        Host: {{Hostname}}
+
+      - |
+        GET /index.cgi/{{randstr}} HTTP/1.1
+        Host: {{Hostname}}
+
+    req-condition: true
+    matchers:
+      - type: dsl
+        dsl:
+          - 'status_code_2 == 200'
+          - 'status_code_1 != 404'
+          - '(regex("^\\s*(\\xef\\xbb\\xbf)?<\\?php", body_2) && !contains(body_1, "<?php")) || (regex("^#!\\s*/", body_2) && !regex("^#!\\s*/", body_1))'
+        condition: and
