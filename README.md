@@ -67,3 +67,4 @@ client data; PoCs that need a Windows-only target are queued for manual lab work
 | 2026-12-17 | [CVE-2026-146807](CVE-2026-146807/README.md) | closed source (closed) | DRAFT | [draft](CVE-2026-146807/CVE-2026-146807.draft.yaml) |
 | 2026-12-17 | [CVE-2026-135352](CVE-2026-135352/README.md) | microsoft/msquic (app) | BLOCKED | - |
 | 2026-12-18 | [CVE-2026-149344](CVE-2026-149344/README.md) | closed source (closed) | RELEASED | [CVE-2026-149344.yaml](CVE-2026-149344/CVE-2026-149344.yaml) |
+| 2026-12-18 | [CVE-2026-150117](CVE-2026-150117/README.md) | closed source (closed) | RELEASED | [CVE-2026-150117.yaml](CVE-2026-150117/CVE-2026-150117.yaml) |
