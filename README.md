@@ -73,3 +73,12 @@ client data; PoCs that need a Windows-only target are queued for manual lab work
 | 2026-12-18 | [CVE-2026-125881](CVE-2026-125881/README.md) | closed source (closed) | DRAFT | [draft](CVE-2026-125881/CVE-2026-125881.draft.yaml) |
 | 2026-12-18 | [CVE-2026-150577](CVE-2026-150577/README.md) | closed source (closed) | RELEASED | [CVE-2026-150577.yaml](CVE-2026-150577/CVE-2026-150577.yaml) |
 | 2026-12-18 | [CVE-2026-150543](CVE-2026-150543/README.md) | closed source (closed) | RELEASED | [CVE-2026-150543.yaml](CVE-2026-150543/CVE-2026-150543.yaml) |
+| 2026-12-18 | [CVE-2026-146778](CVE-2026-146778/README.md) | closed source (closed) | DRAFT | [draft](CVE-2026-146778/CVE-2026-146778.draft.yaml) |
+| 2026-12-19 | [CVE-2026-44573](CVE-2026-44573/README.md) | vercel/next.js (app) | RELEASED | [CVE-2026-44573.yaml](CVE-2026-44573/CVE-2026-44573.yaml) |
+| 2026-12-19 | [CVE-2026-132058](CVE-2026-132058/README.md) | closed source (closed) | DRAFT (harness only, not genuine Perfex) | [draft](CVE-2026-132058/CVE-2026-132058.draft.yaml) |
+| 2026-12-19 | [CVE-2026-155119](CVE-2026-155119/README.md) | closed source (closed) | DRAFT | [draft](CVE-2026-155119/CVE-2026-155119.draft.yaml) |
+| 2026-12-19 | [CVE-2026-155121](CVE-2026-155121/README.md) | closed source (closed) | DRAFT | [draft](CVE-2026-155121/CVE-2026-155121.draft.yaml) |
+| 2026-12-19 | [CVE-2026-122186](CVE-2026-122186/README.md) | closed source (closed) | BLOCKED | - |
+| 2026-12-19 | [CVE-2026-125148](CVE-2026-125148/README.md) | closed source (closed) | BLOCKED | - |
+| 2026-12-19 | [CVE-2026-116716](CVE-2026-116716/README.md) | closed source (closed) | BLOCKED | - |
+| 2026-12-19 | [CVE-2026-143945](CVE-2026-143945/README.md) | closed source (closed) | BLOCKED | - |
