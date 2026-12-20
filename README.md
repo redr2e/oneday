@@ -82,3 +82,4 @@ client data; PoCs that need a Windows-only target are queued for manual lab work
 | 2026-12-19 | [CVE-2026-125148](CVE-2026-125148/README.md) | closed source (closed) | BLOCKED | - |
 | 2026-12-19 | [CVE-2026-116716](CVE-2026-116716/README.md) | closed source (closed) | BLOCKED | - |
 | 2026-12-19 | [CVE-2026-143945](CVE-2026-143945/README.md) | closed source (closed) | BLOCKED | - |
+| 2026-12-20 | [CVE-2026-133146](CVE-2026-133146/README.md) | closed source (closed) | RELEASED | [CVE-2026-133146.yaml](CVE-2026-133146/CVE-2026-133146.yaml) |
