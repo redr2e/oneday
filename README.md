@@ -85,3 +85,4 @@ client data; PoCs that need a Windows-only target are queued for manual lab work
 | 2026-12-20 | [CVE-2026-133146](CVE-2026-133146/README.md) | closed source (closed) | RELEASED | [CVE-2026-133146.yaml](CVE-2026-133146/CVE-2026-133146.yaml) |
 | 2026-12-20 | [CVE-2026-148754](CVE-2026-148754/README.md) | closed source (closed) | RELEASED | [CVE-2026-148754.yaml](CVE-2026-148754/CVE-2026-148754.yaml) |
 | 2026-12-20 | [CVE-2026-150091](CVE-2026-150091/README.md) | vert-x3/vertx-web (app) | RELEASED | [CVE-2026-150091.yaml](CVE-2026-150091/CVE-2026-150091.yaml) |
+| 2026-12-20 | [CVE-2026-146792](CVE-2026-146792/README.md) | closed source (closed) | RELEASED | [CVE-2026-146792.yaml](CVE-2026-146792/CVE-2026-146792.yaml) |
