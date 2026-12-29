@@ -3,5 +3,3 @@
 What it does:
 
 CVE (optional):
-
-budget: $25

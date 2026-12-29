@@ -1,90 +1,77 @@
 # oneday
 
-Lab-validated nuclei templates for an external scanner that already runs the official
-[projectdiscovery/nuclei-templates](https://github.com/projectdiscovery/nuclei-templates).
-Everything here adds detection the official set lacks:
+Proof-of-concept exploits and checks for known vulnerabilities (1days) and for our own published
+findings. Each PoC was run against a vulnerable build in a lab and, where one could be had, against a
+fixed build, on which it must stay silent.
 
-- `CVE-*/` - 1-day templates for CVEs with no official template, each with its research log.
-- `extended/` and `CVE-*/<ID>-<what>.yaml` - checks that go beyond an official template
-  (other routes, payload-free proof, post-patch residuals) or non-CVE findings. They run
-  alongside the official template, never instead of it.
-- `libraries/` - harnesses for library CVEs.
-- `submissions/` - PoCs submitted by pull request (see below).
+Every directory has a `README.md` (what the bug is, what it gives an attacker, how to run the PoC,
+how to rebuild the lab) and the same facts as data in `poc.json`.
+For tools and LLMs: [index.json](index.json) lists every PoC, [llms.txt](llms.txt) explains the layout.
 
-Every template matched a vulnerable lab build and did not match the fixed one before it
-landed here. Templates are for authorized use only: running one against any asset needs
-that asset's scope.
+- `<CVE>/`: one PoC per vulnerability, mostly as [nuclei](https://github.com/projectdiscovery/nuclei)
+  templates, some with a Python script.
+- `extended/` and `<CVE>/<CVE>-<what>.yaml`: checks that go beyond an official nuclei template, or
+  findings without a CVE.
+- `libraries/`: bugs in libraries, shown in a small test application.
+- `*.yaml.covered`: the official nuclei-templates repository has its own template by now. Ours is kept
+  for reference, and nuclei does not load it from here.
 
-## Submitting a PoC
+**Authorized use only.** Run these against systems you own or have written permission to test. Some
+PoCs change state on the target; their page says so.
 
-Open a pull request that adds your file(s) under `submissions/`, any language, any layout.
-In the PR description, a line or two is enough: what it does and, if you know it, the CVE.
-Optional: a `budget: $25` line (research spend; default $25).
+## PoCs
 
-Foundry picks the PR up within a few minutes and does the rest: identifies the product,
-CVE and affected/fixed versions; reviews every file for malware or fakes before anything
-runs; runs a usable PoC only in an isolated lab with no internet access; converts it into a
-nuclei template and validates it on vulnerable and fixed builds; writes the log. The result
-comes back as a PR comment and a label (`oneday:validated`, `oneday:rejected`,
-`oneday:failed`, `oneday:covered`, `oneday:needs-windows-lab`). A validated template is
-committed here with credit to you.
+Status VALIDATED: fires on the vulnerable build, silent on the fixed one. PARTIAL: fires on the
+vulnerable build, no fixed build was available.
 
-Rules: no GitHub Actions in this repository; do not include credentials, tokens or
-client data; PoCs that need a Windows-only target are queued for manual lab work.
+| ID | Software | Affected versions | What it gives you | Login needed | Status | PoC |
+|---|---|---|---|---|---|---|
+| CVE-2026-151988 | Essential Addons for Elementor (essential-addons-for-elementor-lite) | <= 6.8.12 | An unauthenticated attacker can inject SQL conditions and subqueries into a WordPress post query and so read data from the WordPress database. | no | VALIDATED | [open](CVE-2026-151988/README.md) |
+| CVE-2026-151293 | MediaWiki OAuth Extension | OAuth extension release branches 1.43, 1.45, 1.46 and 1.47 before the fix commits (extension branches, not MediaWiki core versions). Only REL1_47 was tested; 1.43, 1.45 and 1.46 are listed as affected by the advisory, and REL1_44 and older branches are inferred to be affected. | A logged-out attacker can read the text of any page of a private wiki if the page title is known or guessed. On a public wiki the wikitext is also expanded, but it discloses nothing that is not already readable. | no | VALIDATED | [open](CVE-2026-151293/README.md) |
+| CVE-2026-151084 | Image::ExifTool (reached through GitLab CE/EE) | Image::ExifTool 13.20 before 13.68; GitLab CE/EE 18.7.0 before 19.4.13, 19.5 before 19.5.11, 19.6 before 19.6.4 (GitLab ranges come from third-party write-ups) | A regular signed-in GitLab user can run arbitrary Perl code as the user that runs ExifTool, which is git on GitLab. In other software that copies tags from untrusted images with a vulnerable ExifTool, the code runs as that software's ExifTool user. | yes | VALIDATED | [open](CVE-2026-151084/README.md) |
+| CVE-2026-58072 | Veeam Service Provider Console | 9.2.1.33875 and all earlier version 9 builds (version 8: not known) | A peer with a management agent identity can write any file on the management server, which can lead to remote code execution on the console that manages the backups of every tenant. | yes | VALIDATED | [open](CVE-2026-58072/README.md) |
+| CVE-2026-154269 | Drupal core | 10.x and older before 10.6.24; 11.0.0 to before 11.4.15; 11.5.0; 12.0.0 | An anonymous client can test values it may not read, such as user e-mail addresses or names of unpublished tags, one true/false question at a time. Protected field values are exposed by inference only, while meta.omitted directly lists the UUIDs of inaccessible items; the CVSS vector lists no integrity or availability impact. | no | VALIDATED, covered | [open](CVE-2026-154269/README.md) |
+| CVE-2026-151314 | ExternalData extension for MediaWiki | ExternalData before commit f3cd4d513d0f. The inline route used here is open by default up to 3.7; from 3.7.1 it needs $wgExternalDataAllowGetters = true. Versions older than 3.7 were not tested. | An anonymous user can read any file the PHP process can read by submitting wikitext to api.php?action=parse. The same request also deletes the file if the PHP process is allowed to unlink it. | no | VALIDATED | [open](CVE-2026-151314/README.md) |
+| CVE-2026-151298 | MediaWiki ExternalData extension | All builds before commit c2df1cec7b2f. The parent commit b6a33a78bb9f reports version 3.7.2. The release that introduced the bug is not known. | An anonymous user who can have wikitext parsed, by default through api.php?action=parse, can read rows from SQLite databases readable by the PHP account. If the wiki itself runs on SQLite, its own database is exposed, including the user table. | no | VALIDATED | [open](CVE-2026-151298/README.md) |
+| CVE-2026-151292 | MediaWiki | 1.43.0 to 1.43.13; 1.45.0 to 1.45.8; 1.46.0 to 1.46.4; 1.47.0. 1.44 is not listed in the advisory and was not checked. | An anonymous attacker can read the content of pages on a private wiki by naming them. On a public wiki the bug also fires, but transclusion only shows pages that anyone can already read. | no | VALIDATED | [open](CVE-2026-151292/README.md) |
+| CVE-2026-146791 | Vik Booking | Joomla com_vikbooking 1.0.0 - 1.18.23; WordPress vikbooking up to 1.8.23 (1.8.23 tested, same code read in 1.7.0) | An unauthenticated attacker who knows an operator's email address enters the front-end operator area as that operator. What is available there (tableaux, task manager, chat) depends on the permissions assigned to that operator. | no | VALIDATED | [open](CVE-2026-146791/README.md) |
+| CVE-2026-146477 | Check Point Security Management Server / Multi-Domain Server (Internal CA, cpca) | R82.20 Take 14 or below; R82.10 Take 52 or below; R82 Take 132 or below; R81.20 Take 174 or below; R80 to R81.10 (end of support) | An unauthenticated attacker gets a hash that can be attacked offline to recover the registration key of a pending user. The recovered key can then be used to enroll a certificate in that user's name for Remote Access VPN or Mobile Access. | no | PARTIAL | [open](CVE-2026-146477/README.md) |
+| CVE-2017-9248 | Telerik UI for ASP.NET AJAX (Telerik.Web.UI.dll; also bundled in Sitefinity and DNN) | Telerik UI for ASP.NET AJAX before R2 2017 SP1 (2017.2.621); Sitefinity before 10.0.6412.0; DNN 9.1.0 ships a vulnerable 2013.2.717.40 DLL | An unauthenticated attacker can recover the key that protects RadEditor dialog parameters. According to the advisory, this can lead to a MachineKey leak, arbitrary file upload or download, XSS, or ViewState compromise. | no | VALIDATED | [open](CVE-2017-9248/README.md) |
+| CVE-2026-79724 | Langflow OSS | 1.0.0 through 1.11.5 per IBM. The PoC works on 1.11.4; 1.11.5 already rejects it. | A remote attacker without credentials can make the server start OS processes as the Langflow service account (uid 1000 `user` in the official image). Commands are limited to allow-listed launchers and an argument filter. | no | VALIDATED | [open](CVE-2026-79724/README.md) |
+| CVE-2026-156569 | Webmin | through 2.680 (only 2.680 was tested) | An unauthenticated attacker gets a valid Webmin session as a chosen Webmin user, such as root, without knowing the password. The advisory says this leads to OS command execution. | no | VALIDATED, covered | [open](CVE-2026-156569/README.md) |
+| CVE-2026-156062 | Craft CMS | >= 5.0.0, < 5.12.0 | An unauthenticated attacker who knows an inactive user's email can read that stored account and strip its direct permissions with one failing request. The advisory also lists overwriting passwords and fields and bypassing administrator suspensions, which the lab did not exercise. | no | VALIDATED | [open](CVE-2026-156062/README.md) |
+| CVE-2026-127227 | Keycloak | Keycloak <= 26.8.2. Red Hat errata exist, but the affected Red Hat build versions are not known. | An attacker with a valid brokered account can log in as any local user of the realm, including a realm administrator. The victim's password and MFA are not needed. | yes | VALIDATED | [open](CVE-2026-127227/README.md) |
+| CVE-2024-38474 | Apache HTTP Server (httpd) | 2.4.0 through 2.4.59 | An unauthenticated attacker can read files that a suffix-appending RewriteRule should not expose, including CGI script source. If a rule sets the CGI handler based on the file extension, a non-CGI file can be executed as CGI. | no | VALIDATED | [open](CVE-2024-38474/README.md) |
+| CVE-2026-153354 | MediaWiki ExternalData extension | ExternalData 3.7.2 and earlier (before commit 85bb4a561936) | An anonymous visitor who can run Lua can call PHP functions of their choice on input they control. Naming exec() gives remote code execution as the web-server user, according to the sources; the lab did not run exec(). | no | VALIDATED | [open](CVE-2026-153354/README.md) |
+| CVE-2026-150091 | Vert.x Web | 4.0.0-4.5.37, 5.0.0-5.2.4 | An unauthenticated attacker can read resources under paths that the application protects with route-based authentication, authorization or deny routes. The PoC is read-only, and the advisory's CVSS vector rates only confidentiality as affected. | no | VALIDATED | [open](CVE-2026-150091/README.md) |
+| CVE-2026-148754 | JetEngine (WordPress plugin jet-engine) | All versions through 3.9.1.3 | An anonymous visitor can read password hashes, email addresses, roles and capabilities of the users returned by a public users query. From a public posts query, the visitor can read post passwords and the body of password-protected posts. | no | PARTIAL | [open](CVE-2026-148754/README.md) |
+| CVE-2026-146792 | Vik Booking | Joomla extension 1.0.0 - 1.18.23; WordPress plugin (vikbooking) 1.8.23 and earlier | An unauthenticated visitor who knows a customer's e-mail address can overwrite that customer's record and receive the customer's PIN cookie. According to the advisory and code analysis, this also exposes the customer's bookings and can link the record to the attacker's own account. | no | VALIDATED | [open](CVE-2026-146792/README.md) |
+| CVE-2026-133146 | PingAM (with PingIDM, including ForgeOps deployments) | 7.0.0-7.0.2, 7.1.0-7.1.4, 7.2.0-7.2.2, 7.3.0-7.3.3, 7.4.0-7.4.2, 7.5.0-7.5.3, 8.0.0-8.0.2, 8.1.0-8.1.1 | An unauthenticated attacker who completes the registration journey as amadmin gets a session with full AM super-administrator rights. The elevated access lasts for the life of that session. | no | VALIDATED | [open](CVE-2026-133146/README.md) |
+| CVE-2026-44573 | Next.js | >= 12.2.0 < 15.5.16; >= 16.0.0 < 16.2.5 (Pages Router apps with i18n configured) | An unauthenticated attacker can read the server-side rendered JSON (`pageProps`) of pages whose authorization is enforced only in middleware. What is exposed depends on what getServerSideProps returns for that page. | no | VALIDATED, covered | [open](CVE-2026-44573/README.md) |
+| CVE-2026-150577 | Apache Traffic Server | 9.2.15-9.2.16, 10.1.4-10.1.5, 10.2.0-10.2.1 | An unauthenticated client can hide a request in the body of another request, and Traffic Server processes it and forwards it to the origin. Behind a front end that frames the outer request as chunked, this could bypass front-end controls and desynchronize connections (not tested). | no | VALIDATED | [open](CVE-2026-150577/README.md) |
+| CVE-2026-150543 | Apache Traffic Server | 10.2.0 through 10.2.1 | An unauthenticated remote client can reach origins behind remap rules that are meant only for trusted networks, such as admin or internal backends. Rules of the form "deny @src_ip=X" fail the other way and deny every client. | no | VALIDATED | [open](CVE-2026-150543/README.md) |
+| CVE-2026-150117 | Nexus Repository 3 | 3.91.0 to before 3.98.0 (CVE record); the GHSA lists versions as unknown | An unauthenticated client can read Docker content from a proxy repository for which the admin turned anonymous pulls off. This may include images cached from authenticated or private upstreams, which was not tested. | no | VALIDATED | [open](CVE-2026-150117/README.md) |
+| CVE-2026-149344 | Regular Labs Library for Joomla (plg_system_regularlabs) | 1.0.0 - 23.9.3039 | An unauthenticated attacker can include arbitrary local PHP files on the Joomla server. If pearcmd.php is available and register_argc_argv is on, this can become remote code execution. | no | VALIDATED | [open](CVE-2026-149344/README.md) |
+| apache-modmime-pathinfo-source-disclosure | Apache HTTP Server (httpd) | Configuration-dependent; full version range not known. 2.4.72 confirmed with ModMimeUsePathInfo On, AcceptPathInfo On and an AddHandler/AddType script mapping. The find_ct() code is unchanged between 2.4.49 and 2.4.72, but older builds were not tested. | An unauthenticated attacker can read the source of server-side scripts. That source can expose credentials, connection strings and application logic. | no | PARTIAL | [open](extended/apache-modmime-pathinfo-source-disclosure/README.md) |
+| CVE-2026-65637 | Apache Tomcat | 11.0.20-11.0.24, 10.1.53-10.1.57, 9.0.115-9.0.120 | An unauthenticated client that negotiated TLS for one virtual host can send requests to the Engine's default virtual host, which strict SNI is meant to prevent. The bypass reaches only the default host, not a virtual host of the attacker's choice. | no | VALIDATED | [open](CVE-2026-65637/README.md) |
+| CVE-2026-23918 | Apache HTTP Server (mod_http2) | 2.4.66 only (mod_http2 2.0.35); 2.4.65 and older do not have the regression | A remote client without an account can crash the httpd child serving its connection with one small packet, which drops every other connection in that child. The parent respawns the child; the vendor calls remote code execution possible, but the lab only verified the crash. | no | VALIDATED | [open](CVE-2026-23918/README.md) |
+| CVE-2026-154382 | Monibuca | through 5.1.6 (lower bound not known) | An unauthenticated remote attacker can read any file that the Monibuca server process can read. The file content is returned in the data field of the JSON response. | no | VALIDATED | [open](CVE-2026-154382/README.md) |
+| CVE-2026-149355 | Shopware 6 | 6.7 line before 6.7.16.1; 6.6 line before 6.6.10.32 (6.6 not tested). Applies on PHP < 8.4. | According to the advisory, a remote attacker without an account but with a valid sales channel access key can manipulate a database query and potentially reach sensitive data or admin access. The lab showed only the placeholder desync, not data access. | no | VALIDATED | [open](CVE-2026-149355/README.md) |
+| CVE-2026-149330 | Visforms (com_visforms, Joomla extension) | 1.0.0-5.6.6, 6.0.0-6.2.3, 6.3.0 | An unauthenticated visitor can read what the Joomla database user can read, such as user names, password hashes, session ids and form submissions. The effect is described as read only, because the component rejects statements with insert, update, delete, create, set or drop. | no | VALIDATED | [open](CVE-2026-149330/README.md) |
+| CVE-2026-146805 | TZ Portfolio+ (com_tz_portfolio_plus) | TZ Portfolio+ 2.2.5 - 2.7.3. Status of 2.7.4 is not known. The same code is in the successor TZ Portfolio 4.x (com_tz_portfolio), which this PoC does not target. | An unauthenticated visitor can run blind SQL conditions and subqueries in the article list query. According to the template's impact statement, this allows reading arbitrary data from the Joomla database, including user password hashes and session data. | no | PARTIAL | [open](CVE-2026-146805/README.md) |
+| CVE-2026-146801 | TZ Portfolio (com_tz_portfolio) extension for Joomla | 4.0.0 - 4.1.2 | An unauthenticated attacker can add SQL conditions to the portfolio article query and read their truth value from whether articles are returned. The advisory rates confidentiality, integrity and availability impact as high, but the lab showed only the boolean oracle. | no | VALIDATED | [open](CVE-2026-146801/README.md) |
+| CVE-2026-142748 | .NET Framework (ASP.NET System.Web on IIS) | System.Web 4.8 before 4.8.4813; System.Web 4.8.1 before build 9366. Other branches: not known. | An unauthenticated attacker can run code as the application pool identity on an unpatched host. These two templates inject no code and only detect the vulnerable behavior. | no | VALIDATED | [open](CVE-2026-142748/README.md) |
+| CVE-2026-135912 | Apache CXF (JMS transport, cxf-rt-transports-jms) | Before 4.2.5 (4.2.x), before 4.1.10 (4.1.x), before 3.6.14 (3.6.x) | An attacker who can publish to a destination consumed by a CXF JMS endpoint or client can trigger Java deserialization in that application. This may lead to remote code execution if a suitable gadget chain is on the classpath. | yes | VALIDATED | [open](CVE-2026-135912/README.md) |
+| CVE-2026-130526 | ColdFusion | ColdFusion 2025 Update 14 and earlier; ColdFusion 2023 Update 26 and earlier | An attacker who can reach an application page that passes request input to one of these functions can read files that the ColdFusion service account can read, with the content returned in the transformation output. Adobe rates the issue as arbitrary code execution, but only the file read was reproduced. | no | VALIDATED | [open](CVE-2026-130526/README.md) |
+| CVE-2026-105519 | Internet Information Services (IIS) | Windows Server 2022: iisutil/iisRtl before 10.0.20348.6019. Other Windows versions: not known. | An unauthenticated attacker can read files under the application root that are protected only by an exact-file configuration rule. The template states that this includes web.config, with machineKey and connection strings, where the alias reaches it; the lab did not test that. | no | VALIDATED | [open](CVE-2026-105519/README.md) |
+| CVE-2023-46604 | Apache ActiveMQ Classic | < 5.15.16, 5.16.0-5.16.6, 5.17.0-5.17.5, 5.18.0-5.18.2 | An unauthenticated attacker who can reach the OpenWire port runs code inside the broker JVM. The advisory states that this allows arbitrary shell commands. | no | VALIDATED, covered | [open](CVE-2023-46604/README.md) |
+| CVE-2026-152867 | Dompdf (dompdf/dompdf, Composer library) | <= 3.1.6 (only 3.1.6 was tested; 1.x and 2.x are inferred from the same check pattern in the code) | An attacker who controls the loadHtmlFile() argument can read files that the PHP process can read, regardless of chroot or extension. The content comes back as text in the generated PDF. | no | VALIDATED | [open](libraries/dompdf/CVE-2026-152867/README.md) |
 
-## Templates
+## Submit a PoC
 
-| Date | ID | Repo | Status | Template |
-|---|---|---|---|---|
-| 2026-12-16 | [CVE-2026-149355](CVE-2026-149355/README.md) | shopware/shopware | UNVERIFIED | - |
-| 2026-12-16 | [CVE-2026-149355](CVE-2026-149355/README.md) | shopware/shopware | VALIDATED | [CVE-2026-149355.yaml](CVE-2026-149355/CVE-2026-149355.yaml) |
-| 2026-12-16 | [CVE-2026-152867](libraries/dompdf/CVE-2026-152867/) | dompdf/dompdf (library; apps: -) | UNVERIFIED | - |
-| 2026-12-16 | [CVE-2026-152867](libraries/dompdf/CVE-2026-152867/) | dompdf/dompdf (library; apps: -) | VALIDATED | [harness](libraries/dompdf/CVE-2026-152867/CVE-2026-152867-harness.yaml) |
-| 2026-12-16 | [CVE-2026-149431](CVE-2026-149431/README.md) | siyuan-note/siyuan (app) | BLOCKED | - |
-| 2026-12-16 | [CVE-2026-65637](CVE-2026-65637/README.md) | apache/tomcat (app) | VALIDATED | [CVE-2026-65637.yaml](CVE-2026-65637/CVE-2026-65637.yaml) |
-| 2026-12-17 | [CVE-2026-146801](CVE-2026-146801/README.md) | templaza/tz_portfolio (app) | VALIDATED | [CVE-2026-146801.yaml](CVE-2026-146801/CVE-2026-146801.yaml) |
-| 2026-12-17 | [CVE-2026-154382](CVE-2026-154382/README.md) | langhuihui/monibuca (app) | VALIDATED | [CVE-2026-154382.yaml](CVE-2026-154382/CVE-2026-154382.yaml) |
-| 2026-12-17 | [CVE-2026-135912](CVE-2026-135912/README.md) | apache/cxf (app) | VALIDATED | [CVE-2026-135912.yaml](CVE-2026-135912/CVE-2026-135912.yaml) |
-| 2026-12-17 | [CVE-2026-151884](CVE-2026-151884/README.md) | BaaRai/ARTEX (app) | VALIDATED | [CVE-2026-151884.yaml](CVE-2026-151884/CVE-2026-151884.yaml) |
-| 2026-12-17 | [CVE-2026-151754](CVE-2026-151754/README.md) | mandiant/Vulnerability-Disclosures (app) | BLOCKED | - |
-| 2026-12-17 | [CVE-2026-135912](CVE-2026-135912/README.md) | apache/cxf (app) | RELEASED | [CVE-2026-135912.yaml](CVE-2026-135912/CVE-2026-135912.yaml) |
-| 2026-12-17 | [CVE-2026-146801](CVE-2026-146801/README.md) | templaza/tz_portfolio (app) | RELEASED | [CVE-2026-146801.yaml](CVE-2026-146801/CVE-2026-146801.yaml) |
-| 2026-12-17 | [CVE-2026-149355](CVE-2026-149355/README.md) | shopware/shopware (app) | RELEASED | [CVE-2026-149355.yaml](CVE-2026-149355/CVE-2026-149355.yaml) |
-| 2026-12-17 | [CVE-2026-151884](CVE-2026-151884/README.md) | BaaRai/ARTEX (app) | HELD | - |
-| 2026-12-17 | [CVE-2026-154382](CVE-2026-154382/README.md) | langhuihui/monibuca (app) | RELEASED | [CVE-2026-154382.yaml](CVE-2026-154382/CVE-2026-154382.yaml) |
-| 2026-12-17 | [CVE-2026-65637](CVE-2026-65637/README.md) | apache/tomcat (app) | RELEASED | [CVE-2026-65637.yaml](CVE-2026-65637/CVE-2026-65637.yaml) |
-| 2026-12-17 | [CVE-2026-151884](CVE-2026-151884/README.md) | BaaRai/ARTEX (app) | VALIDATED (release pending) | - |
-| 2026-12-17 | [CVE-2023-46604](CVE-2023-46604/README.md) | apache/activemq (app) | RELEASED | [CVE-2023-46604.yaml](CVE-2023-46604/CVE-2023-46604.yaml) |
-| 2026-12-17 | [CVE-2026-130526](CVE-2026-130526/README.md) | closed source (closed) | RELEASED | [CVE-2026-130526.yaml](CVE-2026-130526/CVE-2026-130526.yaml) |
-| 2026-12-17 | [CVE-2023-46604](CVE-2023-46604/README.md) | apache/activemq (app) | WITHDRAWN (duplicate of nuclei-templates javascript/cves/2023/CVE-2023-46604.yaml) | - |
-| 2026-12-17 | [apache-modmime-pathinfo-source-disclosure](extended/apache-modmime-pathinfo-source-disclosure/README.md) | apache/httpd (extended, config-gated) | VALIDATED | [template](extended/apache-modmime-pathinfo-source-disclosure/apache-modmime-pathinfo-source-disclosure.yaml) |
-| 2026-12-17 | [CVE-2026-23918](CVE-2026-23918/README.md) | closed source (closed) | RELEASED | [CVE-2026-23918.yaml](CVE-2026-23918/CVE-2026-23918.yaml) |
-| 2026-12-17 | [CVE-2026-142748](CVE-2026-142748/README.md) | microsoft/iis (extended, own research) | VALIDATED | [approots](CVE-2026-142748/CVE-2026-142748-approots.yaml), [page](CVE-2026-142748/CVE-2026-142748-page.yaml) |
-| 2026-12-17 | [CVE-2026-105519](CVE-2026-105519/README.md) | microsoft/iis (extended, own research) | VALIDATED | [fileread](CVE-2026-105519/CVE-2026-105519-fileread.yaml) |
-| 2026-12-17 | [CVE-2026-149330](CVE-2026-149330/README.md) | closed source (closed) | RELEASED | [CVE-2026-149330.yaml](CVE-2026-149330/CVE-2026-149330.yaml) |
-| 2026-12-17 | [CVE-2026-149334](CVE-2026-149334/README.md) | closed source (closed) | DRAFT | [draft](CVE-2026-149334/CVE-2026-149334.draft.yaml) |
-| 2026-12-17 | [CVE-2026-146805](CVE-2026-146805/README.md) | closed source (closed) | RELEASED | [CVE-2026-146805.yaml](CVE-2026-146805/CVE-2026-146805.yaml) |
-| 2026-12-17 | [CVE-2026-146807](CVE-2026-146807/README.md) | closed source (closed) | DRAFT | [draft](CVE-2026-146807/CVE-2026-146807.draft.yaml) |
-| 2026-12-17 | [CVE-2026-135352](CVE-2026-135352/README.md) | microsoft/msquic (app) | BLOCKED | - |
-| 2026-12-18 | [CVE-2026-149344](CVE-2026-149344/README.md) | closed source (closed) | RELEASED | [CVE-2026-149344.yaml](CVE-2026-149344/CVE-2026-149344.yaml) |
-| 2026-12-18 | [CVE-2026-150117](CVE-2026-150117/README.md) | closed source (closed) | RELEASED | [CVE-2026-150117.yaml](CVE-2026-150117/CVE-2026-150117.yaml) |
-| 2026-12-18 | [CVE-2025-57870](CVE-2025-57870/README.md) | closed source (closed) | DRAFT | [draft](CVE-2025-57870/CVE-2025-57870.draft.yaml) |
-| 2026-12-18 | [CVE-2026-125883](CVE-2026-125883/README.md) | Oracle-Security/CVEs (app) | BLOCKED | - |
-| 2026-12-18 | [CVE-2026-125881](CVE-2026-125881/README.md) | closed source (closed) | DRAFT | [draft](CVE-2026-125881/CVE-2026-125881.draft.yaml) |
-| 2026-12-18 | [CVE-2026-150577](CVE-2026-150577/README.md) | closed source (closed) | RELEASED | [CVE-2026-150577.yaml](CVE-2026-150577/CVE-2026-150577.yaml) |
-| 2026-12-18 | [CVE-2026-150543](CVE-2026-150543/README.md) | closed source (closed) | RELEASED | [CVE-2026-150543.yaml](CVE-2026-150543/CVE-2026-150543.yaml) |
-| 2026-12-18 | [CVE-2026-146778](CVE-2026-146778/README.md) | closed source (closed) | DRAFT | [draft](CVE-2026-146778/CVE-2026-146778.draft.yaml) |
-| 2026-12-19 | [CVE-2026-44573](CVE-2026-44573/README.md) | vercel/next.js (app) | RELEASED | [CVE-2026-44573.yaml](CVE-2026-44573/CVE-2026-44573.yaml) |
-| 2026-12-19 | [CVE-2026-132058](CVE-2026-132058/README.md) | closed source (closed) | DRAFT (harness only, not genuine Perfex) | [draft](CVE-2026-132058/CVE-2026-132058.draft.yaml) |
-| 2026-12-19 | [CVE-2026-155119](CVE-2026-155119/README.md) | closed source (closed) | DRAFT | [draft](CVE-2026-155119/CVE-2026-155119.draft.yaml) |
-| 2026-12-19 | [CVE-2026-155121](CVE-2026-155121/README.md) | closed source (closed) | DRAFT | [draft](CVE-2026-155121/CVE-2026-155121.draft.yaml) |
-| 2026-12-19 | [CVE-2026-122186](CVE-2026-122186/README.md) | closed source (closed) | BLOCKED | - |
-| 2026-12-19 | [CVE-2026-125148](CVE-2026-125148/README.md) | closed source (closed) | BLOCKED | - |
-| 2026-12-19 | [CVE-2026-116716](CVE-2026-116716/README.md) | closed source (closed) | BLOCKED | - |
-| 2026-12-19 | [CVE-2026-143945](CVE-2026-143945/README.md) | closed source (closed) | BLOCKED | - |
-| 2026-12-20 | [CVE-2026-133146](CVE-2026-133146/README.md) | closed source (closed) | RELEASED | [CVE-2026-133146.yaml](CVE-2026-133146/CVE-2026-133146.yaml) |
-| 2026-12-20 | [CVE-2026-148754](CVE-2026-148754/README.md) | closed source (closed) | RELEASED | [CVE-2026-148754.yaml](CVE-2026-148754/CVE-2026-148754.yaml) |
-| 2026-12-20 | [CVE-2026-150091](CVE-2026-150091/README.md) | vert-x3/vertx-web (app) | RELEASED | [CVE-2026-150091.yaml](CVE-2026-150091/CVE-2026-150091.yaml) |
-| 2026-12-20 | [CVE-2026-146792](CVE-2026-146792/README.md) | closed source (closed) | RELEASED | [CVE-2026-146792.yaml](CVE-2026-146792/CVE-2026-146792.yaml) |
-| 2026-12-20 | [CVE-2026-144191](CVE-2026-144191/README.md) | closed source (closed) | DRAFT | [draft](CVE-2026-144191/CVE-2026-144191.draft.yaml) |
-| 2026-12-20 | [CVE-2026-153354](CVE-2026-153354/README.md) | closed source (closed) | RELEASED | [CVE-2026-153354.yaml](CVE-2026-153354/CVE-2026-153354.yaml) |
+Open a pull request that adds your files under `submissions/`, in any language and layout. In the
+description, say what it does and, if you know it, the CVE. Submissions are reviewed for malware and
+fakes, run in an isolated lab and, if they work, turned into an entry here with credit to you. The
+result comes back as a comment and a label on the pull request.
+
+Do not include credentials, tokens or client data. This repository runs no GitHub Actions.
