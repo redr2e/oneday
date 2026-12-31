@@ -78,3 +78,7 @@ fakes, run in an isolated lab and, if they work, turned into an entry here with 
 result comes back as a comment and a label on the pull request.
 
 Do not include credentials, tokens or client data. This repository runs no GitHub Actions.
+
+## License
+
+[MIT](LICENSE). Software that a lab setup downloads or builds keeps its own license.
