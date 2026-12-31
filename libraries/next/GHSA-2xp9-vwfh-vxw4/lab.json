@@ -1,0 +1,22 @@
+{
+  "vuln": {
+    "steps": [
+      ["build", "h-vuln", "harness", "--build-arg", "VERSION=15.5.21", "--build-arg", "SHARP_VERSION=0.35.3"],
+      ["run", "h", "h-vuln", "--port", "3000"]
+    ],
+    "target": {"name": "h", "port": 3000, "scheme": "http", "path": "/"},
+    "ready_path": "/",
+    "ready_timeout": 300,
+    "post_steps": []
+  },
+  "fixed": {
+    "steps": [
+      ["build", "h-fixed", "harness", "--build-arg", "VERSION=15.5.24", "--build-arg", "SHARP_VERSION=0.35.3"],
+      ["run", "hf", "h-fixed", "--port", "3000"]
+    ],
+    "target": {"name": "hf", "port": 3000, "scheme": "http", "path": "/"},
+    "ready_path": "/",
+    "ready_timeout": 300,
+    "post_steps": []
+  }
+}

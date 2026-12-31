@@ -1,0 +1,17 @@
+{
+  "name": "next-image-avif-harness",
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "start": "next start -p 3000"
+  },
+  "dependencies": {
+    "next": "15.5.21",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "sharp": "0.35.3"
+  },
+  "overrides": {
+    "sharp": "0.35.3"
+  }
+}

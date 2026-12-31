@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "id": "GHSA-2xp9-vwfh-vxw4",
+  "type": "library",
+  "title": "Next.js image optimization AVIF duplicate-alpha heap overflow (libheif GHSA-g89c-p67h-r497)",
+  "software": {
+    "name": "Next.js",
+    "vendor": "",
+    "source": "https://github.com/vercel/next.js"
+  },
+  "versions": {
+    "affected": "",
+    "fixed": "",
+    "tested_vulnerable": "15.5.21",
+    "tested_fixed": "15.5.24"
+  },
+  "vulnerability": {
+    "class": "",
+    "description": "Next.js < 15.5.24 (and < 16.3.3) decodes attacker-controlled AVIF input in\nthe image optimization API with sharp/libheif.  A crafted AVIF whose item\ngraph contains an iden-derived image with two Alpha planes of different\nbit depth makes libheif 1.22.0 - 1.23.1 write 16-bit samples into an 8-bit\nAlpha allocation in HeifPixelImage::scale_nearest_neighbor() (heap buffer\noverflow, CWE-787).  This template uploads a harmless 64x40 variant of the\nvendor PoC through the application's own upload endpoint, asks\n/_next/image to optimize it and matches the re-encoded WebP response that\nonly a vulnerable decoder produces; the fixed builds bypass/refuse AVIF\ninput and answer with the original image/avif bytes instead.",
+    "cwe": [
+      "CWE-787"
+    ],
+    "cvss": {
+      "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+      "score": null
+    },
+    "auth_required": false,
+    "preconditions": []
+  },
+  "impact": {
+    "summary": "Next.js < 15.5.24 (and < 16.3.3) decodes attacker-controlled AVIF input in\nthe image optimization API with sharp/libheif.  A crafted AVIF whose item\ngraph contains an iden-derived image with two Alpha planes of different\nbit depth makes libheif 1.22.0 - 1.23.1 write 16-bit samples into an 8-bit\nAlpha allocation in HeifPixelImage::scale_nearest_neighbor() (heap buffer\noverflow, CWE-787).  This template uploads a harmless 64x40 variant of the\nvendor PoC through the application's own upload endpoint, asks\n/_next/image to optimize it and matches the re-encoded WebP response that\nonly a vulnerable decoder produces; the fixed builds bypass/refuse AVIF\ninput and answer with the original image/avif bytes instead.",
+    "capabilities": [],
+    "further": ""
+  },
+  "poc": {
+    "files": [
+      {
+        "path": "GHSA-2xp9-vwfh-vxw4-harness.yaml",
+        "kind": "nuclei",
+        "run": "nuclei -t GHSA-2xp9-vwfh-vxw4-harness.yaml -u http://<host>:<port>"
+      },
+      {
+        "path": "poc/REQUESTS.md",
+        "kind": "other",
+        "run": ""
+      },
+      {
+        "path": "poc/decode_test.js",
+        "kind": "other",
+        "run": ""
+      },
+      {
+        "path": "poc/gen_avif_poc.py",
+        "kind": "python",
+        "run": ""
+      },
+      {
+        "path": "poc/poc_128x128.avif",
+        "kind": "other",
+        "run": ""
+      },
+      {
+        "path": "poc/poc_40x64.avif",
+        "kind": "other",
+        "run": ""
+      },
+      {
+        "path": "poc/poc_64x40.avif",
+        "kind": "other",
+        "run": ""
+      },
+      {
+        "path": "poc/poc_64x48.avif",
+        "kind": "other",
+        "run": ""
+      }
+    ],
+    "proof": "",
+    "intrusive": false
+  },
+  "validation": {
+    "status": "VALIDATED",
+    "date": "2026-12-31",
+    "fires_on_vulnerable": true,
+    "silent_on_fixed": true
+  },
+  "lab": {
+    "notes": "",
+    "checkouts": [],
+    "missing": [],
+    "placeholders": []
+  },
+  "covered_by": null,
+  "references": [
+    "https://github.com/advisories/GHSA-2xp9-vwfh-vxw4",
+    "https://github.com/strukturag/libheif/security/advisories/GHSA-g89c-p67h-r497",
+    "https://github.com/vercel/next.js/pull/97875",
+    "https://github.com/vercel/next.js/security/advisories/GHSA-2xp9-vwfh-vxw4",
+    "https://github.com/vercel/next.js/pull/97931",
+    "https://github.com/vercel/next.js/commit/3a15b4ac6ac8e70b1a9b18ecc18e8434462899b3",
+    "https://github.com/vercel/next.js/commit/409772ec807def20132d251ad48fd8d8ad4c73c2",
+    "https://github.com/vercel/next.js/commit/7a5937a8ab20b89d0a961f75eabb11577f5d5998",
+    "https://github.com/vercel/next.js/releases/tag/v15.5.24",
+    "https://github.com/vercel/next.js/releases/tag/v16.3.3"
+  ],
+  "published": "2026-12-31"
+}
