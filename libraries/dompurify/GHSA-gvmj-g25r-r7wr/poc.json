@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "GHSA-gvmj-g25r-r7wr",
+  "type": "library",
+  "title": "DOMPurify SAFE_FOR_TEMPLATES bypass in <template> content (GHSA-gvmj-g25r-r7wr)",
+  "software": {
+    "name": "DOMPurify",
+    "vendor": "",
+    "source": "https://github.com/cure53/DOMPurify"
+  },
+  "versions": {
+    "affected": "",
+    "fixed": "",
+    "tested_vulnerable": "3.4.7",
+    "tested_fixed": "3.4.8"
+  },
+  "vulnerability": {
+    "class": "",
+    "description": "DOMPurify with SAFE_FOR_TEMPLATES: true and a DOM output mode (RETURN_DOM,\nRETURN_DOM_FRAGMENT or IN_PLACE) does not scrub template expressions that\nonly form after adjacent text nodes inside <template>.content are merged.\nThe final _scrubTemplateExpressions pass walks with a NodeIterator and\nnode.normalize(), neither of which descends into the template content\nDocumentFragment. The harness sanitizes the request body and echoes the\nfirst <template>'s content after normalize(); a vulnerable build returns\nthe reassembled ${...} expression, a fixed build returns a blanked string.",
+    "cwe": [
+      "CWE-79"
+    ],
+    "cvss": {
+      "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:A/VC:N/VI:N/VA:N/SC:L/SI:L/SA:N",
+      "score": null
+    },
+    "auth_required": false,
+    "preconditions": []
+  },
+  "impact": {
+    "summary": "DOMPurify with SAFE_FOR_TEMPLATES: true and a DOM output mode (RETURN_DOM,\nRETURN_DOM_FRAGMENT or IN_PLACE) does not scrub template expressions that\nonly form after adjacent text nodes inside <template>.content are merged.\nThe final _scrubTemplateExpressions pass walks with a NodeIterator and\nnode.normalize(), neither of which descends into the template content\nDocumentFragment. The harness sanitizes the request body and echoes the\nfirst <template>'s content after normalize(); a vulnerable build returns\nthe reassembled ${...} expression, a fixed build returns a blanked string.",
+    "capabilities": [],
+    "further": ""
+  },
+  "poc": {
+    "files": [
+      {
+        "path": "GHSA-gvmj-g25r-r7wr-harness.yaml",
+        "kind": "nuclei",
+        "run": "nuclei -t GHSA-gvmj-g25r-r7wr-harness.yaml -u http://<host>:<port>"
+      },
+      {
+        "path": "poc/payloads.txt",
+        "kind": "other",
+        "run": ""
+      },
+      {
+        "path": "poc/requests.md",
+        "kind": "other",
+        "run": ""
+      },
+      {
+        "path": "poc/vulnerable-snippet.js",
+        "kind": "other",
+        "run": ""
+      }
+    ],
+    "proof": "",
+    "intrusive": false
+  },
+  "validation": {
+    "status": "VALIDATED",
+    "date": "2026-12-31",
+    "fires_on_vulnerable": true,
+    "silent_on_fixed": true
+  },
+  "lab": {
+    "notes": "",
+    "checkouts": [],
+    "missing": [],
+    "placeholders": []
+  },
+  "covered_by": null,
+  "references": [
+    "https://github.com/cure53/DOMPurify/security/advisories/GHSA-gvmj-g25r-r7wr",
+    "https://github.com/advisories/GHSA-gvmj-g25r-r7wr"
+  ],
+  "published": "2026-12-31"
+}
