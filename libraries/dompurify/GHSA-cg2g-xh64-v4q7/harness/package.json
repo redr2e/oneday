@@ -1,0 +1,7 @@
+{
+  "name": "dompurify-sft-shadow-harness",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Minimal HTTP wrapper around DOMPurify SAFE_FOR_TEMPLATES + IN_PLACE on a shadow host (GHSA-cg2g-xh64-v4q7)",
+  "main": "server.js"
+}

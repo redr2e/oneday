@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "GHSA-cg2g-xh64-v4q7",
+  "type": "library",
+  "title": "DOMPurify SAFE_FOR_TEMPLATES bypass in attached shadow root (GHSA-cg2g-xh64-v4q7)",
+  "software": {
+    "name": "DOMPurify",
+    "vendor": "",
+    "source": "https://github.com/cure53/DOMPurify"
+  },
+  "versions": {
+    "affected": "",
+    "fixed": "",
+    "tested_vulnerable": "3.4.16",
+    "tested_fixed": "3.4.17"
+  },
+  "vulnerability": {
+    "class": "",
+    "description": "DOMPurify 3.4.4 - 3.4.16 with SAFE_FOR_TEMPLATES:true and a DOM-returning\nmode (IN_PLACE / RETURN_DOM / RETURN_DOM_FRAGMENT) sanitizes the text nodes\nof an attached shadow root only per node. A template expression split across\ntwo text nodes by a disallowed separator element (`$` <object> `{...}`)\nre-forms once the separator is removed and is never re-examined: the\npost-walk `_scrubTemplateExpressions` safety net normalizes and re-strips\nthe light DOM and <template>.content but never enters an attached shadow\nroot. The reconstituted expression is then evaluated by the application's\ntemplate engine.\n\nThe harness is a server-side component renderer that injects the `html`\nrequest parameter into a shadow root, sanitizes the host node in place with\nSAFE_FOR_TEMPLATES and serializes the result as declarative shadow DOM.\nThe same markup is placed in the light DOM as a control: the light-DOM\ncopy is scrubbed in every version, only the shadow copy survives.",
+    "cwe": [
+      "CWE-79"
+    ],
+    "cvss": {
+      "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:P/VC:N/VI:N/VA:N/SC:L/SI:L/SA:N",
+      "score": 3.1
+    },
+    "auth_required": false,
+    "preconditions": []
+  },
+  "impact": {
+    "summary": "DOMPurify 3.4.4 - 3.4.16 with SAFE_FOR_TEMPLATES:true and a DOM-returning\nmode (IN_PLACE / RETURN_DOM / RETURN_DOM_FRAGMENT) sanitizes the text nodes\nof an attached shadow root only per node. A template expression split across\ntwo text nodes by a disallowed separator element (`$` <object> `{...}`)\nre-forms once the separator is removed and is never re-examined: the\npost-walk `_scrubTemplateExpressions` safety net normalizes and re-strips\nthe light DOM and <template>.content but never enters an attached shadow\nroot. The reconstituted expression is then evaluated by the application's\ntemplate engine.\n\nThe harness is a server-side component renderer that injects the `html`\nrequest parameter into a shadow root, sanitizes the host node in place with\nSAFE_FOR_TEMPLATES and serializes the result as declarative shadow DOM.\nThe same markup is placed in the light DOM as a control: the light-DOM\ncopy is scrubbed in every version, only the shadow copy survives.",
+    "capabilities": [],
+    "further": ""
+  },
+  "poc": {
+    "files": [
+      {
+        "path": "GHSA-cg2g-xh64-v4q7-harness.yaml",
+        "kind": "nuclei",
+        "run": "nuclei -t GHSA-cg2g-xh64-v4q7-harness.yaml -u http://<host>:<port>"
+      },
+      {
+        "path": "poc/payload.html",
+        "kind": "other",
+        "run": ""
+      },
+      {
+        "path": "poc/requests.md",
+        "kind": "other",
+        "run": ""
+      },
+      {
+        "path": "poc/vulnerable-snippet.js",
+        "kind": "other",
+        "run": ""
+      }
+    ],
+    "proof": "",
+    "intrusive": false
+  },
+  "validation": {
+    "status": "VALIDATED",
+    "date": "2026-12-31",
+    "fires_on_vulnerable": true,
+    "silent_on_fixed": true
+  },
+  "lab": {
+    "notes": "",
+    "checkouts": [],
+    "missing": [],
+    "placeholders": []
+  },
+  "covered_by": null,
+  "references": [
+    "https://github.com/cure53/DOMPurify/security/advisories/GHSA-cg2g-xh64-v4q7",
+    "https://github.com/cure53/DOMPurify/pull/1672",
+    "https://github.com/cure53/DOMPurify/commit/a77a3e78b59f72fa4d1c83f22e121ad9cc7d3575",
+    "https://github.com/advisories/GHSA-cg2g-xh64-v4q7",
+    "https://github.com/cure53/DOMPurify/releases/tag/3.4.17"
+  ],
+  "published": "2026-12-31"
+}
