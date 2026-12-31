@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "GHSA-63jm-59jj-478j",
+  "type": "1day",
+  "title": "oauth2-proxy: unauthenticated authentication bypass via inconsistent skip-auth path interpretation",
+  "software": {
+    "name": "oauth2-proxy",
+    "vendor": "oauth2-proxy",
+    "source": "https://github.com/oauth2-proxy/oauth2-proxy"
+  },
+  "versions": {
+    "affected": "7.5.1 - 7.15.4",
+    "fixed": "7.15.5",
+    "tested_vulnerable": "7.15.4",
+    "tested_fixed": "7.15.5"
+  },
+  "vulnerability": {
+    "class": "Authentication bypass (incorrect behavior order: validate before canonicalize)",
+    "description": "oauth2-proxy before v7.15.5 evaluates --skip-auth-regex / --skip-auth-route\nexemptions against a decoded request path (url.Parse) that is interpreted\ndifferently by the component that finally routes the request. A path such as\n/public/%2e%2e/ matches a public-route exemption (^/public) while the\ndownstream server resolves the dot segments and serves the protected\nresource at /.  This template sends a baseline request to the protected\npath (expected to require authentication) and then the same resource\nreached through the crafted public-prefixed path. A match means the\nunauthenticated crafted request returned the protected content.\n\nTune the variables for the deployment under test: public_prefix is the\nexempted public path prefix, protected_path is the protected resource to\nreach, and marker is a string that only appears in the protected content.",
+    "cwe": [
+      "CWE-180"
+    ],
+    "cvss": {
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "score": 9.1
+    },
+    "auth_required": false,
+    "preconditions": [
+      "oauth2-proxy between 7.5.1 and 7.15.4",
+      "at least one path-based authentication exemption configured (--skip-auth-regex or --skip-auth-route), e.g. ^/public",
+      "direct proxying with upstreamConfig.proxyRawPath: true and a downstream that resolves dot segments (nginx), or an external-auth integration that forwards the original URI",
+      "network access to the oauth2-proxy HTTP port"
+    ]
+  },
+  "impact": {
+    "summary": "An unauthenticated attacker reaches a protected resource that should require an OAuth login, because the public-route exemption is evaluated against a decoded path while the downstream server routes on a differently normalized one. Confidential data or protected actions behind the proxy become reachable without credentials.",
+    "capabilities": [
+      "reach a path-protected upstream resource without any session cookie or credential",
+      "turn any configured public-route exemption (--skip-auth-regex / --skip-auth-route) into a bypass of sibling protected paths",
+      "choose which protected path to reach by appending it to the exempted prefix, e.g. /public/%2e%2e/<protected>"
+    ],
+    "further": "With the bypass confirmed, an attacker enumerates protected paths behind the same proxy (/public/%2e%2e/<path>) and reads or invokes them with the proxy's own trust: any header-injected identity (X-Forwarded-User/X-Forwarded-Email in external-auth setups) would still be empty, so the impact is whatever the upstream serves to an anonymous client. Reaching admin-only write endpoints, or chaining to a second bug inside the upstream application, was not tested. The same primitive also applies with --skip-auth-route and, per the advisory, with matrix parameters (/public/..;/protected) against servlet-style downstreams, which was not tested here."
+  },
+  "poc": {
+    "files": [
+      {
+        "path": "GHSA-63jm-59jj-478j.yaml",
+        "kind": "nuclei",
+        "run": "nuclei -t GHSA-63jm-59jj-478j.yaml -u http://<host>:<port>"
+      },
+      {
+        "path": "poc.py",
+        "kind": "python",
+        "run": "python3 poc.py <host> <port>"
+      }
+    ],
+    "proof": "poc.py prints ONEDAY-PROOF only when the unauthenticated request to /public/%2e%2e/ returns HTTP 200 with the protected page's marker (default 'Welcome to nginx!') and is not the oauth2-proxy sign-in page, while the direct request to the same protected path returns a non-200 (HTTP 403 sign-in page). Nothing else produces that: on v7.15.5 the identical request is refused with HTTP 403, the exempted prefix itself (/public/index.html) returns 404, and a plain nginx without oauth2-proxy in front answers 200 to the baseline as well, which fails the check.",
+    "intrusive": false
+  },
+  "validation": {
+    "status": "VALIDATED",
+    "date": "2026-12-31",
+    "fires_on_vulnerable": true,
+    "silent_on_fixed": true
+  },
+  "lab": {
+    "notes": "",
+    "checkouts": [],
+    "missing": [],
+    "placeholders": []
+  },
+  "covered_by": null,
+  "references": [
+    "https://github.com/oauth2-proxy/oauth2-proxy/security/advisories/GHSA-63jm-59jj-478j",
+    "https://github.com/oauth2-proxy/oauth2-proxy/releases/tag/v7.15.5"
+  ],
+  "published": "2026-12-31"
+}

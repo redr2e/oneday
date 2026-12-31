@@ -1,0 +1,40 @@
+{
+  "vuln": {
+    "steps": [
+      ["pull", "docker.io/library/nginx:1.27-alpine"],
+      ["pull", "quay.io/oauth2-proxy/oauth2-proxy:v7.15.4-alpine"],
+      ["run", "upstream", "docker.io/library/nginx:1.27-alpine", "--port", "80"],
+      ["run", "proxy", "quay.io/oauth2-proxy/oauth2-proxy:v7.15.4-alpine", "--port", "4180",
+       "--env", "OAUTH2_PROXY_EMAIL_DOMAINS=*",
+       "--env", "OAUTH2_PROXY_COOKIE_SECURE=false",
+       "--env", "OAUTH2_PROXY_SKIP_AUTH_REGEX=^/public",
+       "--entrypoint", "/bin/sh",
+       "--", "-c",
+       "S=\"$(printf '%-32s' \"$1\" | cut -c1-32 | tr ' ' 'X')\"; export OAUTH2_PROXY_COOKIE_SECRET=\"$S\"; printf '%s' \"$1\" > /tmp/client_secret; CID=\"$(printf '%s' \"$2\" | tr -cd 'A-Za-z0-9')\"; cat > /tmp/alpha.yaml <<EOF\nserver:\n  bindAddress: 0.0.0.0:4180\nproviders:\n  - id: poc\n    provider: google\n    clientID: $CID\n    clientSecretFile: /tmp/client_secret\nupstreamConfig:\n  proxyRawPath: true\n  upstreams:\n    - id: upstream\n      path: /\n      uri: http://upstream:80\nEOF\nexec /bin/oauth2-proxy --alpha-config=/tmp/alpha.yaml",
+       "sh", "${LAB_PASS}", "${LAB_KEY}"]
+    ],
+    "target": {"name": "proxy", "port": 4180, "scheme": "http", "path": "/"},
+    "ready_path": "/ping",
+    "ready_timeout": 300,
+    "post_steps": []
+  },
+  "fixed": {
+    "steps": [
+      ["pull", "docker.io/library/nginx:1.27-alpine"],
+      ["pull", "quay.io/oauth2-proxy/oauth2-proxy:v7.15.5-alpine"],
+      ["run", "upstreamfix", "docker.io/library/nginx:1.27-alpine", "--port", "80"],
+      ["run", "proxyfix", "quay.io/oauth2-proxy/oauth2-proxy:v7.15.5-alpine", "--port", "4180",
+       "--env", "OAUTH2_PROXY_EMAIL_DOMAINS=*",
+       "--env", "OAUTH2_PROXY_COOKIE_SECURE=false",
+       "--env", "OAUTH2_PROXY_SKIP_AUTH_REGEX=^/public",
+       "--entrypoint", "/bin/sh",
+       "--", "-c",
+       "S=\"$(printf '%-32s' \"$1\" | cut -c1-32 | tr ' ' 'X')\"; export OAUTH2_PROXY_COOKIE_SECRET=\"$S\"; printf '%s' \"$1\" > /tmp/client_secret; CID=\"$(printf '%s' \"$2\" | tr -cd 'A-Za-z0-9')\"; cat > /tmp/alpha.yaml <<EOF\nserver:\n  bindAddress: 0.0.0.0:4180\nproviders:\n  - id: poc\n    provider: google\n    clientID: $CID\n    clientSecretFile: /tmp/client_secret\nupstreamConfig:\n  proxyRawPath: true\n  upstreams:\n    - id: upstream\n      path: /\n      uri: http://upstreamfix:80\nEOF\nexec /bin/oauth2-proxy --alpha-config=/tmp/alpha.yaml",
+       "sh", "${LAB_PASS}", "${LAB_KEY}"]
+    ],
+    "target": {"name": "proxyfix", "port": 4180, "scheme": "http", "path": "/"},
+    "ready_path": "/ping",
+    "ready_timeout": 300,
+    "post_steps": []
+  }
+}
