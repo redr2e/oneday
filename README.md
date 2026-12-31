@@ -26,6 +26,7 @@ vulnerable build, no fixed build was available.
 
 | ID | Software | Affected versions | What it gives you | Login needed | Status | PoC |
 |---|---|---|---|---|---|---|
+| CVE-2026-139996 | react-router | 7.0.0 - 7.18.4 and 8.0.0 - 8.5.0 | A flattened turbo-stream payload whose object contains a __proto__ property name mutates the prototype of the object the decoder builds instead of creating an own property. Anything the application later reads off the decoded object with the `in` operator, a plain property lookup or a spread resolves attacker-chosen values; in the framework server runtime this turns into attacker-controlled loader data for any route. | no | VALIDATED | [open](CVE-2026-139996/README.md) |
 | CVE-2026-156125 | Snipe-IT | before 8.8.1 (tested: 8.8.0) | An unauthenticated attacker who sends one request header to GET /login is logged in as any active account, including a superuser, and receives a normal authenticated web session without knowing any password. | no | VALIDATED, covered | [open](CVE-2026-156125/README.md) |
 | CVE-2026-157031 | Redis Commander | 0.7.0 - 1.0.1 | Anyone who can reach the web port can use Redis Commander without signing in: read, change and delete the data of every configured Redis connection and run Redis commands on it. | no | VALIDATED | [open](CVE-2026-157031/README.md) |
 | CVE-2026-151988 | Essential Addons for Elementor (essential-addons-for-elementor-lite) | <= 6.8.12 | An unauthenticated attacker can inject SQL conditions and subqueries into a WordPress post query and so read data from the WordPress database. | no | VALIDATED | [open](CVE-2026-151988/README.md) |
@@ -77,7 +78,3 @@ fakes, run in an isolated lab and, if they work, turned into an entry here with 
 result comes back as a comment and a label on the pull request.
 
 Do not include credentials, tokens or client data. This repository runs no GitHub Actions.
-
-## License
-
-[MIT](LICENSE). Software that a lab setup downloads or builds keeps its own license.
