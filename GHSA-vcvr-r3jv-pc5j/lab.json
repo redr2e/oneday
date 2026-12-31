@@ -1,0 +1,24 @@
+{
+  "vuln": {
+    "steps": [
+      ["pull", "node:24.20.0-bookworm-slim"],
+      ["build", "og-vuln", "og-app", "--build-arg", "NEXT_VERSION=16.3.3", "--build-arg", "BASE_IMAGE=node:24.20.0-bookworm-slim"],
+      ["run", "ogvuln", "og-vuln", "--port", "3000"]
+    ],
+    "target": {"name": "ogvuln", "port": 3000, "scheme": "http", "path": "/"},
+    "ready_path": "/api/og",
+    "ready_timeout": 300,
+    "post_steps": []
+  },
+  "fixed": {
+    "steps": [
+      ["pull", "node:24.20.0-bookworm-slim"],
+      ["build", "og-fixed", "og-app", "--build-arg", "NEXT_VERSION=16.3.6", "--build-arg", "BASE_IMAGE=node:24.20.0-bookworm-slim"],
+      ["run", "ogfixed", "og-fixed", "--port", "3000"]
+    ],
+    "target": {"name": "ogfixed", "port": 3000, "scheme": "http", "path": "/"},
+    "ready_path": "/api/og",
+    "ready_timeout": 300,
+    "post_steps": []
+  }
+}
