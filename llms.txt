@@ -71,3 +71,4 @@ template then ends in `.yaml.covered`. In `capabilities`, "(shown in the lab)" w
 ## Optional
 
 - [README.md](https://raw.githubusercontent.com/redr2e/oneday/main/README.md): the same list as a table
+- [LICENSE](https://raw.githubusercontent.com/redr2e/oneday/main/LICENSE): MIT
