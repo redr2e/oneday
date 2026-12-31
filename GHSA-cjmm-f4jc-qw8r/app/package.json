@@ -1,0 +1,10 @@
+{
+  "name": "dompurify-comment-preview",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Server-side HTML comment preview using DOMPurify with an ADD_ATTR predicate",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
