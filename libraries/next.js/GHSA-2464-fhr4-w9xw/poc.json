@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "id": "GHSA-2464-fhr4-w9xw",
+  "type": "library",
+  "title": "Next.js Image Optimization API - librsvg use-after-free (SVG typed as AVIF) - GHSA-2464-fhr4-w9xw",
+  "software": {
+    "name": "Next.js",
+    "vendor": "",
+    "source": "https://github.com/vercel/next.js"
+  },
+  "versions": {
+    "affected": "",
+    "fixed": "",
+    "tested_vulnerable": "next 15.5.21 (sharp 0.34.5, @img/sharp-libvips-linux-x64 1.2.4, libvips 8.17.3, librsvg 2.61.2)",
+    "tested_fixed": "next 15.5.28 (sharp 0.35.5, @img/sharp-libvips-linux-x64 1.3.4, libvips 8.18.7, librsvg 2.63.2)"
+  },
+  "vulnerability": {
+    "class": "",
+    "description": "Next.js detects the image type of an upstream image from its first bytes only.\nThe AVIF signature check treats bytes 0-3 as wildcards, so an SVG document that\nstarts with the XML comment <!--ftypavif--> is typed image/avif. AVIF is not in\nBYPASS_TYPES and is not image/svg*, so the buffer is handed to sharp -> libvips ->\nlibrsvg even with the stock configuration (images.dangerouslyAllowSVG stays off).\nsharp < 0.35.5 bundles a librsvg (< 2.63.2) that frees an xmlEntity still used by\nlibxml2 when an XInclude'd document redeclares an entity name (RUSTSEC-2026-0305,\nCVE-2026-96889) - a use-after-free that is exploitable for RCE on glibc Linux.\nOracle: on a vulnerable build the decode aborts and the optimizer's catch-all\nreturns the upstream buffer untouched, so the response keeps Content-Type\nimage/avif and its body is the raw payload SVG. A fixed build rasterizes it to\nimage/jpeg. The second request is a valid SVG with the same prefix: it must come\nback as image/jpeg, which proves sharp is installed and working, so the raw-body\nresponse cannot be explained by a missing sharp module.",
+    "cwe": [
+      "CWE-1395"
+    ],
+    "cvss": {
+      "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+      "score": null
+    },
+    "auth_required": false,
+    "preconditions": []
+  },
+  "impact": {
+    "summary": "Next.js detects the image type of an upstream image from its first bytes only.\nThe AVIF signature check treats bytes 0-3 as wildcards, so an SVG document that\nstarts with the XML comment <!--ftypavif--> is typed image/avif. AVIF is not in\nBYPASS_TYPES and is not image/svg*, so the buffer is handed to sharp -> libvips ->\nlibrsvg even with the stock configuration (images.dangerouslyAllowSVG stays off).\nsharp < 0.35.5 bundles a librsvg (< 2.63.2) that frees an xmlEntity still used by\nlibxml2 when an XInclude'd document redeclares an entity name (RUSTSEC-2026-0305,\nCVE-2026-96889) - a use-after-free that is exploitable for RCE on glibc Linux.\nOracle: on a vulnerable build the decode aborts and the optimizer's catch-all\nreturns the upstream buffer untouched, so the response keeps Content-Type\nimage/avif and its body is the raw payload SVG. A fixed build rasterizes it to\nimage/jpeg. The second request is a valid SVG with the same prefix: it must come\nback as image/jpeg, which proves sharp is installed and working, so the raw-body\nresponse cannot be explained by a missing sharp module.",
+    "capabilities": [],
+    "further": ""
+  },
+  "poc": {
+    "files": [
+      {
+        "path": "GHSA-2464-fhr4-w9xw-harness.yaml",
+        "kind": "nuclei",
+        "run": "nuclei -t GHSA-2464-fhr4-w9xw-harness.yaml -u http://<host>:<port>"
+      },
+      {
+        "path": "poc/README.md",
+        "kind": "other",
+        "run": ""
+      },
+      {
+        "path": "poc/avif-control.svg",
+        "kind": "other",
+        "run": ""
+      },
+      {
+        "path": "poc/avif-uaf-5-long.svg",
+        "kind": "other",
+        "run": ""
+      },
+      {
+        "path": "poc/gen-payload.py",
+        "kind": "python",
+        "run": ""
+      }
+    ],
+    "proof": "",
+    "intrusive": false
+  },
+  "validation": {
+    "status": "VALIDATED",
+    "date": "2026-12-31",
+    "fires_on_vulnerable": true,
+    "silent_on_fixed": true
+  },
+  "lab": {
+    "notes": "",
+    "checkouts": [],
+    "missing": [],
+    "placeholders": []
+  },
+  "covered_by": null,
+  "references": [
+    "https://github.com/vercel/next.js/security/advisories/GHSA-2464-fhr4-w9xw",
+    "https://rustsec.org/advisories/RUSTSEC-2026-0305.html",
+    "https://github.com/rafabd1/VectorFreed",
+    "https://github.com/lion9453/CVE-2026-96889-nextjs-rce",
+    "https://github.com/advisories/GHSA-2464-fhr4-w9xw",
+    "https://nvd.nist.gov/vuln/detail/CVE-2026-96889",
+    "https://github.com/vercel/next.js/commit/5e3b687b5edb868b064bdc058d768a7021e7f6ad",
+    "https://github.com/vercel/next.js/commit/9571ec899f063df6533351bec390ccb2cc0af6a3",
+    "https://github.com/vercel/next.js/releases/tag/v15.5.28",
+    "https://github.com/vercel/next.js/releases/tag/v16.4.1"
+  ],
+  "published": "2026-12-31"
+}

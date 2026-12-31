@@ -1,0 +1,55 @@
+id: ghsa-2464-fhr4-w9xw-harness
+
+info:
+  name: Next.js Image Optimization API - librsvg use-after-free (SVG typed as AVIF) - GHSA-2464-fhr4-w9xw
+  author: lab
+  severity: critical
+  description: |
+    Next.js detects the image type of an upstream image from its first bytes only.
+    The AVIF signature check treats bytes 0-3 as wildcards, so an SVG document that
+    starts with the XML comment <!--ftypavif--> is typed image/avif. AVIF is not in
+    BYPASS_TYPES and is not image/svg*, so the buffer is handed to sharp -> libvips ->
+    librsvg even with the stock configuration (images.dangerouslyAllowSVG stays off).
+    sharp < 0.35.5 bundles a librsvg (< 2.63.2) that frees an xmlEntity still used by
+    libxml2 when an XInclude'd document redeclares an entity name (RUSTSEC-2026-0305,
+    CVE-2026-96889) - a use-after-free that is exploitable for RCE on glibc Linux.
+    Oracle: on a vulnerable build the decode aborts and the optimizer's catch-all
+    returns the upstream buffer untouched, so the response keeps Content-Type
+    image/avif and its body is the raw payload SVG. A fixed build rasterizes it to
+    image/jpeg. The second request is a valid SVG with the same prefix: it must come
+    back as image/jpeg, which proves sharp is installed and working, so the raw-body
+    response cannot be explained by a missing sharp module.
+  reference:
+    - https://github.com/vercel/next.js/security/advisories/GHSA-2464-fhr4-w9xw
+    - https://rustsec.org/advisories/RUSTSEC-2026-0305.html
+    - https://github.com/rafabd1/VectorFreed
+    - https://github.com/lion9453/CVE-2026-96889-nextjs-rce
+  tags: cve,oneday,library,nextjs,next.js,sharp,librsvg,harness
+
+http:
+  - raw:
+      - |
+        GET /_next/image?url=%2Favif-uaf-5-long.svg&w=64&q=75 HTTP/1.1
+        Host: {{Hostname}}
+        Accept: */*
+      - |
+        GET /_next/image?url=%2Favif-control.svg&w=64&q=75 HTTP/1.1
+        Host: {{Hostname}}
+        Accept: */*
+    req-condition: true
+    matchers-condition: and
+    matchers:
+      - type: dsl
+        name: librsvg-uaf-fallback
+        condition: and
+        dsl:
+          - "status_code_1 == 200"
+          - "contains(tolower(header_1), 'content-type: image/avif')"
+          - "contains(body_1, '<!--ftypavif-->')"
+          - "contains(body_1, 'xi:include')"
+      - type: dsl
+        name: sharp-present-and-rasterizing
+        condition: and
+        dsl:
+          - "status_code_2 == 200"
+          - "contains(tolower(header_2), 'content-type: image/jpeg')"
