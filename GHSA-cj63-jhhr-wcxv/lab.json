@@ -1,0 +1,24 @@
+{
+  "vuln": {
+    "steps": [
+      ["pull", "node:22-slim"],
+      ["build", "dp-vuln", "app", "--file", "app/Dockerfile.vuln"],
+      ["run", "app", "dp-vuln", "--port", "8080"]
+    ],
+    "target": {"name": "app", "port": 8080, "scheme": "http", "path": "/"},
+    "ready_path": "/health",
+    "ready_timeout": 300,
+    "post_steps": []
+  },
+  "fixed": {
+    "steps": [
+      ["pull", "node:22-slim"],
+      ["build", "dp-fixed", "app", "--file", "app/Dockerfile.fixed"],
+      ["run", "app", "dp-fixed", "--port", "8080"]
+    ],
+    "target": {"name": "app", "port": 8080, "scheme": "http", "path": "/"},
+    "ready_path": "/health",
+    "ready_timeout": 300,
+    "post_steps": []
+  }
+}

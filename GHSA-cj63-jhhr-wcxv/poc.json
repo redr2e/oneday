@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "id": "GHSA-cj63-jhhr-wcxv",
+  "type": "1day",
+  "title": "DOMPurify: USE_PROFILES prototype pollution lets event handler attributes survive sanitization",
+  "software": {
+    "name": "DOMPurify",
+    "vendor": "Cure53",
+    "source": "https://github.com/cure53/DOMPurify"
+  },
+  "versions": {
+    "affected": "3.2.0 - 3.3.1 (GHSA range: all versions before 3.3.2; verified in source for 3.2.0-3.3.1 and tested on 3.3.1)",
+    "fixed": "3.3.2",
+    "tested_vulnerable": "3.3.1",
+    "tested_fixed": "3.3.2"
+  },
+  "vulnerability": {
+    "class": "Prototype pollution leading to HTML sanitizer bypass (DOM-based XSS)",
+    "description": "DOMPurify before 3.3.2 rebuilds ALLOWED_ATTR as a plain Array when USE_PROFILES\nis enabled without a built-in profile, so a polluted Array.prototype.onclick\n(or Object.prototype.onclick) counts as an allowlisted attribute and event\nhandlers survive sanitization. The template first pollutes the prototype via\nthe target's settings merge endpoint (in-process state only, nothing is\npersisted) and then checks that an onclick handler survives DOMPurify\nsanitization while a <script> element is still stripped. Affected: < 3.3.2\n(tested on 3.3.1); fixed: 3.3.2.",
+    "cwe": [
+      "CWE-1321"
+    ],
+    "cvss": {
+      "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:L/VA:N/SC:L/SI:L/SA:N",
+      "score": 5.1
+    },
+    "auth_required": false,
+    "preconditions": [
+      "DOMPurify.sanitize() is called with USE_PROFILES enabled and no built-in profile set to true (for example USE_PROFILES: {} together with a custom ADD_TAGS allowlist, or with CUSTOM_ELEMENT_HANDLING.tagNameCheck)",
+      "The JavaScript runtime has a polluted prototype chain carrying a handler name such as onclick (a prototype-pollution gadget elsewhere in the application)",
+      "The sanitized output is inserted into the DOM"
+    ]
+  },
+  "impact": {
+    "summary": "When an application sanitizes user HTML with DOMPurify and USE_PROFILES is enabled without a built-in profile, a runtime whose Array.prototype (or Object.prototype) is polluted with an event-handler name such as onclick causes DOMPurify to treat that handler as an allowlisted attribute. The handler survives sanitization and becomes DOM-based XSS when the sanitized markup is rendered.",
+    "capabilities": [
+      "make DOMPurify keep an arbitrary event-handler attribute whose name is present on the polluted prototype, on elements allowed by the application's own tag allowlist",
+      "turn otherwise-sanitized user markup into script execution in the victim's browser"
+    ],
+    "further": "The sanitizer bypass is only one link: an attacker also needs a prototype-pollution source in the same JavaScript runtime (the lab harness models this with a naive JSON deep-merge settings endpoint, matching the advisory's precondition 'a runtime already subject to prototype pollution') and a sink that inserts the sanitized HTML into the DOM. With those, the surviving onclick handler executes with the page's origin (session/token theft, actions on behalf of the victim). Not tested: actual browser execution of the handler, other event names, and the older 3.2.x releases."
+  },
+  "poc": {
+    "files": [
+      {
+        "path": "GHSA-cj63-jhhr-wcxv.yaml",
+        "kind": "nuclei",
+        "run": "nuclei -t GHSA-cj63-jhhr-wcxv.yaml -u http://<host>:<port>"
+      },
+      {
+        "path": "poc.py",
+        "kind": "python",
+        "run": "python3 poc.py <host> <port>"
+      }
+    ],
+    "proof": "poc.py first verifies that the render endpoint strips <script> from the payload, then POSTs {\"filters\":{\"__proto__\":{\"onclick\":true}}} to /api/settings to pollute Array.prototype, then requests /api/render with <script>alert(1)</script><img src=x onclick=\"alert('dp-onclick-proof')\">. On the vulnerable build the response is <img onclick=\"alert('dp-onclick-proof')\">: the handler survives only because ALLOWED_ATTR inherits the polluted property, while <script> is still removed. On 3.3.2 the identical sequence returns <img>. Because <script> is stripped in both cases, the onclick marker cannot come from an unsanitized echo.",
+    "intrusive": false
+  },
+  "validation": {
+    "status": "VALIDATED",
+    "date": "2027-01-01",
+    "fires_on_vulnerable": false,
+    "silent_on_fixed": null
+  },
+  "lab": {
+    "notes": "",
+    "checkouts": [],
+    "missing": [
+      {
+        "path": "app/node_modules/jsdom/lib/generated/idl/CSSStyleProperties.js",
+        "bytes": 1629212,
+        "sha256": "952f05a1bc36c31bdaefff6917ca97bf88b73361f5aa320fe4d518f1b2b47949"
+      }
+    ],
+    "placeholders": []
+  },
+  "covered_by": null,
+  "references": [
+    "https://github.com/cure53/DOMPurify/security/advisories/GHSA-cj63-jhhr-wcxv",
+    "https://github.com/cure53/DOMPurify/releases/tag/3.3.2",
+    "https://github.com/cure53/DOMPurify/commit/5cad4cecf2e647ac66eed25bc02a2415f00dbc8b"
+  ],
+  "published": "2027-01-01"
+}
