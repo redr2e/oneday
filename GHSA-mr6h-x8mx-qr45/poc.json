@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "GHSA-mr6h-x8mx-qr45",
+  "type": "1day",
+  "title": "Timber: SQL injection in Timber::get_post_by() through a post_type array",
+  "software": {
+    "name": "Timber",
+    "vendor": "Timber",
+    "source": "https://github.com/timber/timber"
+  },
+  "versions": {
+    "affected": "2.0.0 - 2.5.2 (tested 2.1.0)",
+    "fixed": "2.5.3",
+    "tested_vulnerable": "2.1.0",
+    "tested_fixed": "2.5.3"
+  },
+  "vulnerability": {
+    "class": "SQL injection",
+    "description": "Timber 2.x before 2.5.3 escapes the post_type array into $post_type, but then\nimplodes the raw $args['post_type'] into the SQL IN() list of the title lookup\nin Timber::get_post_by(). When a theme or plugin forwards request data to\npost_type (for example $_GET['type']), PHP's array syntax lets an attacker\nbreak out of the string literal and inject a boolean expression into the\nSELECT. The lookup becomes a blind SQL injection oracle that can read any\ntable the WordPress database user can read.",
+    "cwe": [
+      "CWE-89"
+    ],
+    "cvss": {
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:L",
+      "score": 6.5
+    },
+    "auth_required": false,
+    "preconditions": [
+      "WordPress site running Timber 2.0.0 - 2.5.2",
+      "theme or plugin code that passes request data (for example $_GET['type']) to the post_type argument of Timber::get_post_by('title', ...)",
+      "PHP's ?type[]=... array syntax reaches that argument",
+      "network access to the endpoint that performs the lookup"
+    ]
+  },
+  "impact": {
+    "summary": "When a theme or plugin forwards request data to the post_type argument of Timber::get_post_by('title', ...), an attacker can inject SQL into the post title lookup and use the page's found/not-found answer as a blind boolean oracle to read any table the WordPress database user can read.",
+    "capabilities": [
+      "boolean (found / not found) oracle over arbitrary SELECT expressions in the WordPress database",
+      "read any table the WordPress database user can read, for example wp_users and wp_options",
+      "make the lookup return the oldest post in wp_posts regardless of post type or status (drafts and private posts included)"
+    ],
+    "further": "The oracle can be turned into a full blind dump of wp_users (user_login, user_email, user_pass hashes); a captured admin hash could then be cracked offline and used for a wp-admin login, but neither the hash dump nor the login step was tested. A time-based SLEEP() variant would cover pages that do not reveal whether a post was found; it was not tested. The injected SQL runs inside a single SELECT through $wpdb->prepare(), so no data modification was demonstrated."
+  },
+  "poc": {
+    "files": [
+      {
+        "path": "GHSA-mr6h-x8mx-qr45.yaml",
+        "kind": "nuclei",
+        "run": "nuclei -t GHSA-mr6h-x8mx-qr45.yaml -u http://<host>:<port>"
+      },
+      {
+        "path": "poc.py",
+        "kind": "python",
+        "run": "python3 poc.py <host> <port>"
+      }
+    ],
+    "proof": "poc.py sends a control request (type[]=page, random nonexistent title) that must answer found:false, then the injected request (type[]=page') OR ('1'='1) that answers found:true, then uses the same oracle to blind-extract wp_options.oneday_secret_canary, a random value the endpoint never returns, and prints it as ONEDAY-PROOF. Nothing but the injected SQL predicate can make a nonexistent title return a post or expose that option; on Timber 2.5.3 the injected request answers found:false and nothing is extracted.",
+    "intrusive": false
+  },
+  "validation": {
+    "status": "VALIDATED",
+    "date": "2027-01-01",
+    "fires_on_vulnerable": true,
+    "silent_on_fixed": true
+  },
+  "lab": {
+    "notes": "",
+    "checkouts": [],
+    "missing": [],
+    "placeholders": []
+  },
+  "covered_by": null,
+  "references": [
+    "https://github.com/timber/timber/security/advisories/GHSA-mr6h-x8mx-qr45",
+    "https://github.com/timber/timber/commit/2d109245f610bc13e0f93e23ea130dd70ba8d349"
+  ],
+  "published": "2027-01-01"
+}

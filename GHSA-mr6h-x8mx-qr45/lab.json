@@ -1,0 +1,32 @@
+{
+  "vuln": {
+    "steps": [
+      ["pull", "mariadb:11.8.10"],
+      ["pull", "wordpress:7.1.5-php8.5-apache"],
+      ["build", "oneday-ghsa-mr6h-vuln", "docker", "--build-arg", "TIMBER_VERSION=2.1.0"],
+      ["run", "db", "mariadb:11.8.10", "--env", "MARIADB_ROOT_PASSWORD=${LAB_PASS}", "--env", "MARIADB_DATABASE=wordpress", "--env", "MARIADB_USER=wordpress", "--env", "MARIADB_PASSWORD=${LAB_PASS}"],
+      ["run", "app", "oneday-ghsa-mr6h-vuln", "--port", "80", "--env", "WORDPRESS_DB_HOST=db", "--env", "WORDPRESS_DB_USER=wordpress", "--env", "WORDPRESS_DB_PASSWORD=${LAB_PASS}", "--env", "WORDPRESS_DB_NAME=wordpress", "--env", "LAB_PASS=${LAB_PASS}", "--env", "LAB_KEY=${LAB_KEY}"]
+    ],
+    "target": {"name": "app", "port": 80, "scheme": "http", "path": "/"},
+    "ready_path": "/",
+    "ready_timeout": 300,
+    "post_steps": [
+      ["exec", "app", "--", "php", "/var/www/html/oneday-setup.php"]
+    ]
+  },
+  "fixed": {
+    "steps": [
+      ["pull", "mariadb:11.8.10"],
+      ["pull", "wordpress:7.1.5-php8.5-apache"],
+      ["build", "oneday-ghsa-mr6h-fixed", "docker", "--build-arg", "TIMBER_VERSION=2.5.3"],
+      ["run", "db", "mariadb:11.8.10", "--env", "MARIADB_ROOT_PASSWORD=${LAB_PASS}", "--env", "MARIADB_DATABASE=wordpress", "--env", "MARIADB_USER=wordpress", "--env", "MARIADB_PASSWORD=${LAB_PASS}"],
+      ["run", "app", "oneday-ghsa-mr6h-fixed", "--port", "80", "--env", "WORDPRESS_DB_HOST=db", "--env", "WORDPRESS_DB_USER=wordpress", "--env", "WORDPRESS_DB_PASSWORD=${LAB_PASS}", "--env", "WORDPRESS_DB_NAME=wordpress", "--env", "LAB_PASS=${LAB_PASS}", "--env", "LAB_KEY=${LAB_KEY}"]
+    ],
+    "target": {"name": "app", "port": 80, "scheme": "http", "path": "/"},
+    "ready_path": "/",
+    "ready_timeout": 300,
+    "post_steps": [
+      ["exec", "app", "--", "php", "/var/www/html/oneday-setup.php"]
+    ]
+  }
+}
