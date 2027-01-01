@@ -1,0 +1,40 @@
+{
+  "vuln": {
+    "steps": [
+      ["pull", "mariadb:10.11.20"],
+      ["pull", "wordpress:7.2.0-php8.3-apache"],
+      ["pull", "composer:2"],
+      ["pull", "python:3.12-alpine"],
+      ["build", "timber-lab-210", "src"],
+      ["run", "db", "mariadb:10.11.20", "--env", "MARIADB_ROOT_PASSWORD=${LAB_PASS}", "--env", "MARIADB_DATABASE=wordpress", "--env", "MARIADB_USER=wordpress", "--env", "MARIADB_PASSWORD=${LAB_PASS}"],
+      ["run", "payload", "python:3.12-alpine", "--", "python3", "-m", "http.server", "8080", "--directory", "/tmp"],
+      ["cp", "payload.html", "payload:/tmp/payload.html"],
+      ["run", "wp", "timber-lab-210", "--port", "80", "--env", "WORDPRESS_DB_HOST=db:3306", "--env", "WORDPRESS_DB_NAME=wordpress", "--env", "WORDPRESS_DB_USER=wordpress", "--env", "WORDPRESS_DB_PASSWORD=${LAB_PASS}"]
+    ],
+    "target": {"name": "wp", "port": 80, "scheme": "http", "path": "/"},
+    "ready_path": "/wp-login.php",
+    "ready_timeout": 300,
+    "post_steps": [
+      ["exec", "wp", "--", "php", "/usr/local/bin/timber-lab-setup.php", "${LAB_KEY}"]
+    ]
+  },
+  "fixed": {
+    "steps": [
+      ["pull", "mariadb:10.11.20"],
+      ["pull", "wordpress:7.2.0-php8.3-apache"],
+      ["pull", "composer:2"],
+      ["pull", "python:3.12-alpine"],
+      ["build", "timber-lab-253", "timber-253"],
+      ["run", "db", "mariadb:10.11.20", "--env", "MARIADB_ROOT_PASSWORD=${LAB_PASS}", "--env", "MARIADB_DATABASE=wordpress", "--env", "MARIADB_USER=wordpress", "--env", "MARIADB_PASSWORD=${LAB_PASS}"],
+      ["run", "payload", "python:3.12-alpine", "--", "python3", "-m", "http.server", "8080", "--directory", "/tmp"],
+      ["cp", "payload.html", "payload:/tmp/payload.html"],
+      ["run", "wp", "timber-lab-253", "--port", "80", "--env", "WORDPRESS_DB_HOST=db:3306", "--env", "WORDPRESS_DB_NAME=wordpress", "--env", "WORDPRESS_DB_USER=wordpress", "--env", "WORDPRESS_DB_PASSWORD=${LAB_PASS}"]
+    ],
+    "target": {"name": "wp", "port": 80, "scheme": "http", "path": "/"},
+    "ready_path": "/wp-login.php",
+    "ready_timeout": 300,
+    "post_steps": [
+      ["exec", "wp", "--", "php", "/usr/local/bin/timber-lab-setup.php", "${LAB_KEY}"]
+    ]
+  }
+}

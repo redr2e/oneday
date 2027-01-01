@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "id": "GHSA-rp3j-7vhc-xj59",
+  "type": "1day",
+  "title": "Timber: ImageHelper::sideload_image() stores non-image files, allowing stored XSS",
+  "software": {
+    "name": "Timber",
+    "vendor": "Timber",
+    "source": "https://github.com/timber/timber"
+  },
+  "versions": {
+    "affected": "<= 2.5.2 (tested 2.1.0)",
+    "fixed": "2.5.3",
+    "tested_vulnerable": "2.1.0",
+    "tested_fixed": "2.5.3"
+  },
+  "vulnerability": {
+    "class": "Unrestricted file upload leading to stored XSS",
+    "description": "Timber <= 2.5.2 derives the extension of a sideloaded external file from the URL path\nand stores the downloaded bytes through wp_upload_bits() without checking that the\ncontent is an image. On a default single-site WordPress installation an Editor or\nAdministrator holds unfiltered_html, so a theme that passes a user-controlled URL into\na Timber Twig image filter (for example `{{ hero_url|resize(400) }}`) writes a remote\n.html file to /wp-content/uploads/external/<md5(url)>.html. That file is then served\nsame-origin as text/html, so its script runs with the viewer's session (stored XSS).\nThis template logs in as an Editor, feeds a remote HTML payload through the theme's\nresize filter and fetches the predictable sideloaded file. It needs a theme that\npasses a request-controlled URL to Timber's image filters: set `hero_param` to that\nparameter and `payload_url` to a .html file on a host you control whose body contains\nthe `marker` string. Side effect: the exploit writes that file into the target's\nwp-content/uploads/external/ directory.",
+    "cwe": [
+      "CWE-79",
+      "CWE-434"
+    ],
+    "cvss": {
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:R/S:C/C:L/I:L/A:N",
+      "score": 4.4
+    },
+    "auth_required": true,
+    "preconditions": [
+      "a theme that passes a user-controlled external URL to Timber\\ImageHelper::sideload_image(), Timber\\ExternalImage or a Twig image filter (for example {{ post.meta('hero_url')|resize(400) }})",
+      "default single-site WordPress where DISALLOW_UNFILTERED_HTML is not defined, so Editors and Administrators hold unfiltered_html",
+      "a WordPress account with the Editor or Administrator role",
+      "network access to the WordPress site"
+    ]
+  },
+  "impact": {
+    "summary": "Where a theme passes a user-controlled external URL into Timber's image sideloading (ImageHelper::sideload_image(), ExternalImage or a Twig image filter such as |resize), an Editor or Administrator session writes a remote .html file into wp-content/uploads/external/<md5(url)>.html. The file is served same-origin as text/html, so its script runs with the session of anyone who opens the predictable URL (stored XSS).",
+    "capabilities": [
+      "write attacker-supplied bytes into wp-content/uploads/external/ with an attacker-chosen extension that the viewing user may upload (.html/.js for Editors and Administrators on default single-site WordPress)",
+      "predict the stored file name (md5 of the URL) and make the rendered page print the sideloaded URL",
+      "for anonymous visitors and Authors, still store non-image allowed extensions such as .txt and arbitrary bytes under an image extension"
+    ],
+    "further": "Where a lower-privileged user (Author) controls the URL, the Author can plant the .html payload when an Editor or Administrator first renders or previews the page, then lure that user to the uploaded URL; same-origin script execution in an Editor/Administrator session can be taken further to plugin/theme editing or user creation. Not tested here: the Author-to-Editor flow, .js payloads, and the post-XSS privilege escalation."
+  },
+  "poc": {
+    "files": [
+      {
+        "path": "GHSA-rp3j-7vhc-xj59.yaml",
+        "kind": "nuclei",
+        "run": "nuclei -t GHSA-rp3j-7vhc-xj59.yaml -u http://<host>:<port> -var password=<password>"
+      },
+      {
+        "path": "poc.py",
+        "kind": "python",
+        "run": "python3 poc.py <host> <port>"
+      }
+    ],
+    "proof": "poc.py logs in as the Editor, requests /?hero_url=http://payload:8080/payload.html so the theme's resize filter sideloads it, then fetches /wp-content/uploads/external/<md5(url)>.html. HTTP 200, Content-Type text/html and the payload marker TIMBER_SIDELOAD_XSS_PROOF_7f3a9c in the body prove that the non-image file was written under the webroot and is served as HTML. On Timber 2.5.3 the same request returns 404 and no file is created, so nothing else can produce that output.",
+    "intrusive": true
+  },
+  "validation": {
+    "status": "VALIDATED",
+    "date": "2027-01-01",
+    "fires_on_vulnerable": false,
+    "silent_on_fixed": null
+  },
+  "lab": {
+    "notes": "",
+    "checkouts": [
+      {
+        "path": "src",
+        "url": "https://github.com/timber/timber",
+        "commit": "d353d1912a1a051f47ba2d3f2e3ae1af1e5bed53"
+      },
+      {
+        "path": "timber-253",
+        "url": "https://github.com/timber/timber",
+        "commit": "07f550c3a7072c5626ecd59dd0463c17d37c493c"
+      }
+    ],
+    "missing": [],
+    "placeholders": []
+  },
+  "covered_by": null,
+  "references": [
+    "https://github.com/timber/timber/security/advisories/GHSA-rp3j-7vhc-xj59",
+    "https://github.com/timber/timber/commit/f8c7b1458b6a627b26f2d2fe83c059e6936c75a2",
+    "https://github.com/timber/timber/commit/48246afe9624f828fd553a817f6d4b1fe3f36fa0"
+  ],
+  "published": "2027-01-01"
+}
