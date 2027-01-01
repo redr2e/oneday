@@ -1,0 +1,11 @@
+FROM golang:1.27.5 AS build
+ADD https://github.com/fleetdm/fleet/archive/refs/tags/fleet-v4.91.0.tar.gz /src/fleet.tar.gz
+RUN mkdir -p /src/repo && tar -xzf /src/fleet.tar.gz -C /src/repo --strip-components=1
+COPY main.go /src/repo/cmd/fma-harness/main.go
+WORKDIR /src/repo
+RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o /out/fma-harness ./cmd/fma-harness
+
+FROM debian:12-slim
+COPY --from=build /out/fma-harness /usr/local/bin/fma-harness
+EXPOSE 8080
+ENTRYPOINT ["/usr/local/bin/fma-harness", "-addr", "0.0.0.0:8080"]

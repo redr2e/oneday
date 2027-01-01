@@ -1,0 +1,22 @@
+{
+  "vuln": {
+    "steps": [
+      ["build", "fma-harness-vuln", "harness", "--file", "harness/Dockerfile.vuln"],
+      ["run", "fma-vuln", "fma-harness-vuln", "--port", "8080"]
+    ],
+    "target": {"name": "fma-vuln", "port": 8080, "scheme": "http", "path": "/"},
+    "ready_path": "/health",
+    "ready_timeout": 180,
+    "post_steps": []
+  },
+  "fixed": {
+    "steps": [
+      ["build", "fma-harness-fixed", "harness", "--file", "harness/Dockerfile.fixed"],
+      ["run", "fma-fixed", "fma-harness-fixed", "--port", "8080"]
+    ],
+    "target": {"name": "fma-fixed", "port": 8080, "scheme": "http", "path": "/"},
+    "ready_path": "/health",
+    "ready_timeout": 180,
+    "post_steps": []
+  }
+}
