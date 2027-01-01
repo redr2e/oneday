@@ -1,0 +1,44 @@
+{
+  "vuln": {
+    "steps": [
+      ["pull", "mariadb:11"],
+      ["pull", "wordpress:6.7-php8.2-apache"],
+      ["run", "db", "mariadb:11", "--env", "MARIADB_ROOT_PASSWORD=${LAB_PASS}", "--env", "MARIADB_DATABASE=wordpress", "--env", "MARIADB_USER=wpuser", "--env", "MARIADB_PASSWORD=${LAB_PASS}"],
+      ["run", "wp", "wordpress:6.7-php8.2-apache", "--port", "80", "--env", "WORDPRESS_DB_HOST=db:3306", "--env", "WORDPRESS_DB_NAME=wordpress", "--env", "WORDPRESS_DB_USER=wpuser", "--env", "WORDPRESS_DB_PASSWORD=${LAB_PASS}", "--env", "LAB_PASS=${LAB_PASS}"]
+    ],
+    "target": {"name": "wp", "port": 80, "scheme": "http", "path": "/"},
+    "ready_path": "/",
+    "ready_timeout": 300,
+    "post_steps": [
+      ["cp", "theme", "wp:/var/www/html/wp-content/themes/timber-lab"],
+      ["exec", "wp", "--", "mkdir", "-p", "/var/www/html/wp-content/themes/timber-lab/timber"],
+      ["cp", "timber-2.1.0/src", "wp:/var/www/html/wp-content/themes/timber-lab/timber/src"],
+      ["cp", "lab/muplugins", "wp:/var/www/html/wp-content/mu-plugins"],
+      ["cp", "lab/setup", "wp:/tmp/timber-setup"],
+      ["exec", "wp", "--", "sh", "-c", "chown -R www-data:www-data /var/www/html/wp-content/themes/timber-lab /var/www/html/wp-content/mu-plugins && chmod -R a+rX /var/www/html/wp-content/themes/timber-lab /var/www/html/wp-content/mu-plugins"],
+      ["exec", "wp", "--", "php", "/tmp/timber-setup/install.php"],
+      ["exec", "wp", "--", "php", "/tmp/timber-setup/seed.php"]
+    ]
+  },
+  "fixed": {
+    "steps": [
+      ["pull", "mariadb:11"],
+      ["pull", "wordpress:6.7-php8.2-apache"],
+      ["run", "db", "mariadb:11", "--env", "MARIADB_ROOT_PASSWORD=${LAB_PASS}", "--env", "MARIADB_DATABASE=wordpress", "--env", "MARIADB_USER=wpuser", "--env", "MARIADB_PASSWORD=${LAB_PASS}"],
+      ["run", "wp", "wordpress:6.7-php8.2-apache", "--port", "80", "--env", "WORDPRESS_DB_HOST=db:3306", "--env", "WORDPRESS_DB_NAME=wordpress", "--env", "WORDPRESS_DB_USER=wpuser", "--env", "WORDPRESS_DB_PASSWORD=${LAB_PASS}", "--env", "LAB_PASS=${LAB_PASS}"]
+    ],
+    "target": {"name": "wp", "port": 80, "scheme": "http", "path": "/"},
+    "ready_path": "/",
+    "ready_timeout": 300,
+    "post_steps": [
+      ["cp", "theme", "wp:/var/www/html/wp-content/themes/timber-lab"],
+      ["exec", "wp", "--", "mkdir", "-p", "/var/www/html/wp-content/themes/timber-lab/timber"],
+      ["cp", "timber-2.5.2/src", "wp:/var/www/html/wp-content/themes/timber-lab/timber/src"],
+      ["cp", "lab/muplugins", "wp:/var/www/html/wp-content/mu-plugins"],
+      ["cp", "lab/setup", "wp:/tmp/timber-setup"],
+      ["exec", "wp", "--", "sh", "-c", "chown -R www-data:www-data /var/www/html/wp-content/themes/timber-lab /var/www/html/wp-content/mu-plugins && chmod -R a+rX /var/www/html/wp-content/themes/timber-lab /var/www/html/wp-content/mu-plugins"],
+      ["exec", "wp", "--", "php", "/tmp/timber-setup/install.php"],
+      ["exec", "wp", "--", "php", "/tmp/timber-setup/seed.php"]
+    ]
+  }
+}

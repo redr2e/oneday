@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "id": "GHSA-53wf-g7j4-hwhh",
+  "type": "1day",
+  "title": "Timber: unauthenticated disclosure of unpublished autosave content via preview query parameters",
+  "software": {
+    "name": "Timber",
+    "vendor": "Timber",
+    "source": "https://github.com/timber/timber"
+  },
+  "versions": {
+    "affected": "2.0.0 - 2.5.1",
+    "fixed": "2.5.2",
+    "tested_vulnerable": "2.1.0",
+    "tested_fixed": "2.5.2"
+  },
+  "vulnerability": {
+    "class": "Missing access control / information disclosure",
+    "description": "Timber 2.x before 2.5.2 hooks Timber::handle_preview() on the\ntimber/post/import_data filter. When a request carries `preview` and a\n`preview_id` matching the post being built, Timber replaces the post\ntitle, content and excerpt with the latest autosave without checking a\npreview nonce or the edit_post capability. An unauthenticated visitor can\nread unpublished autosave data of a published post that the theme renders\nthrough Timber, for example on a listing page requested with\n`?preview=1&preview_id=<post ID>`.",
+    "cwe": [
+      "CWE-862"
+    ],
+    "cvss": {
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "score": 5.3
+    },
+    "auth_required": false,
+    "preconditions": [
+      "WordPress site using Timber 2.0.0 - 2.5.1 as its templating library",
+      "a published post with an autosave revision (edits not yet published)",
+      "a page that renders that post through Timber, e.g. a listing/home page or a singular view whose main query does not use ?p= (WordPress redirect_canonical strips preview from ?p= singular requests without a valid preview_nonce)",
+      "network access to the site"
+    ]
+  },
+  "impact": {
+    "summary": "An unauthenticated visitor can read the title, content and excerpt of the latest autosave (unpublished edits) of a published post that the theme renders through Timber, by requesting it with preview=1&preview_id=<post ID>.",
+    "capabilities": [
+      "read unpublished autosave title, content and excerpt of published posts rendered through Timber",
+      "harvest pre-publication or embargoed edits without any account"
+    ],
+    "further": "WordPress' wp_get_post_autosave($post_id) with user id 0 returns the newest autosave of the post regardless of which user wrote it, so an attacker who knows a post ID (theme links expose ?p=<id>) can follow edits before they are published. The bug is read-only: no write, file or code-execution primitive was found or tested. Not tested: draft/pending/private posts (not anonymously queryable on a standard install), multisite, and authenticated low-privilege users (the same missing nonce/capability check would apply to them)."
+  },
+  "poc": {
+    "files": [
+      {
+        "path": "GHSA-53wf-g7j4-hwhh.yaml",
+        "kind": "nuclei",
+        "run": "nuclei -t GHSA-53wf-g7j4-hwhh.yaml -u http://<host>:<port>"
+      },
+      {
+        "path": "poc.py",
+        "kind": "python",
+        "run": "python3 poc.py <host> <port>"
+      }
+    ],
+    "proof": "poc.py fetches the front page, collects post IDs from the theme's post links, and requests /?preview=1&preview_id=<id> anonymously. It prints ONEDAY-PROOF only when the response contains TIMBER-AUTOSAVE-SECRET-4f8c2a71d9, a marker that exists only in the autosave revision: the published post contains TIMBER-PUBLISHED-9b1d7e35c2 instead, and the marker is never sent in the request. The fixed build (Timber 2.5.2) returns only the published content and the PoC exits 1.",
+    "intrusive": false
+  },
+  "validation": {
+    "status": "VALIDATED",
+    "date": "2027-01-01",
+    "fires_on_vulnerable": true,
+    "silent_on_fixed": true
+  },
+  "lab": {
+    "notes": "",
+    "checkouts": [
+      {
+        "path": "timber-2.1.0",
+        "url": "https://github.com/timber/timber",
+        "commit": "d353d1912a1a051f47ba2d3f2e3ae1af1e5bed53"
+      },
+      {
+        "path": "timber-2.5.2",
+        "url": "https://github.com/timber/timber",
+        "commit": "f179f2ccd3c7e645906a8a33f4b74a3e496c34ff"
+      }
+    ],
+    "missing": [],
+    "placeholders": []
+  },
+  "covered_by": null,
+  "references": [
+    "https://github.com/timber/timber/security/advisories/GHSA-53wf-g7j4-hwhh",
+    "https://github.com/timber/timber/commit/b4c91dbe7faaaf1eb4471d0642ac04a6715bd54f"
+  ],
+  "published": "2027-01-01"
+}
