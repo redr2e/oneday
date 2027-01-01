@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "GHSA-673q-mjm6-r5xr",
+  "type": "1day",
+  "title": "Next.js: unauthenticated RCE via `use cache` typed-array Flight framing desync (Server Action invocation)",
+  "software": {
+    "name": "Next.js",
+    "vendor": "Vercel",
+    "source": "https://github.com/vercel/next.js"
+  },
+  "versions": {
+    "affected": "16.0.0 - 16.4.0 (bundled react-server-dom-webpack 19.0.0-19.3.0)",
+    "fixed": "16.4.1",
+    "tested_vulnerable": "16.3.3",
+    "tested_fixed": "16.4.1"
+  },
+  "vulnerability": {
+    "class": "Deserialization of untrusted data (CWE-502): React Flight framing desync leading to Server Action invocation / RCE",
+    "description": "Next.js 16.0.0 - 16.4.0 with App Router Cache Components bundles a React\nServer Components runtime that mis-frames multiple typed-array views over\none shared ArrayBuffer. A `use cache` function returning such views stores\na cached Flight stream whose second view is written with its length header\nbut no payload; when the stream is decoded the parser over-reads the\ndeclared length into caller-supplied bytes and resumes parsing there.\nForged Flight rows turn the cached value into a thenable whose `then` is a\nreal Server Action, invoking it with attacker-chosen arguments. This\ntemplate runs a harmless `echo` of a random marker through the invoked\nServer Action and matches the marker in the rendered response.",
+    "cwe": [
+      "CWE-502"
+    ],
+    "cvss": {
+      "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:N",
+      "score": 9.5
+    },
+    "auth_required": false,
+    "preconditions": [
+      "Next.js 16.0.0 - 16.4.0 with App Router and Cache Components (`cacheComponents: true` / `use cache`)",
+      "a `use cache` function returning multiple typed arrays that share one ArrayBuffer (the first view larger than 4096 bytes so it is written directly to the byte stream) plus an attacker-influenced value",
+      "a Server Action whose id is discoverable from the page/JS and whose behaviour is useful to the attacker",
+      "network access to the Next.js server; no authentication"
+    ]
+  },
+  "impact": {
+    "summary": "An unauthenticated attacker who can reach a page whose `use cache` function returns multiple typed-array views over one ArrayBuffer can make the server deserialize attacker-chosen Flight rows and invoke a Server Action with attacker-chosen arguments from a single GET; where that action performs privileged work (the lab action shells out), this yields remote command execution on the server.",
+    "capabilities": [
+      "inject attacker-controlled Flight protocol rows into the server-side cache read-back",
+      "invoke a Server Action reachable from the page with arbitrary bound arguments, without a Next-Action header or an Origin check",
+      "read the invoked action's return value from the rendered response"
+    ],
+    "further": "The primitive is a Server Action invocation, not a generic gadget: turning it into command execution needs an action that does something dangerous with its arguments (the lab's runMaintenanceJob runs a shell command; real apps often have 'run our internal tool' actions). With a safer action, the same primitive still gives arbitrary server-function invocation with attacker-chosen arguments. The client decoder also has a dev-only `$E` eval path that would be a second route in development builds (not exercised). Not tested: other action shapes, `next dev`, other affected 16.x versions, action-id discovery from JS chunks in the nuclei template (the template uses the $ACTION_ID_ hidden field in HTML)."
+  },
+  "poc": {
+    "files": [
+      {
+        "path": "GHSA-673q-mjm6-r5xr.yaml",
+        "kind": "nuclei",
+        "run": "nuclei -t GHSA-673q-mjm6-r5xr.yaml -u http://<host>:<port>"
+      },
+      {
+        "path": "poc.py",
+        "kind": "python",
+        "run": "python3 poc.py <host> <port>"
+      }
+    ],
+    "proof": "poc.py prints `ONEDAY-PROOF: ...` containing the output of `id` and a random `ONEDAY-<hex>` marker produced by the Server Action that the desync invoked on the target; template.yaml matches HTTP 200 plus a random `{{randstr}}` echoed by that same action. The marker is only sent base64-encoded inside the annotation blob, so its plaintext can only appear in the response if the forged rows were parsed and the action executed. On the fixed build (16.4.1) the annotation stays `Uint8Array(8308)` and the marker never appears.",
+    "intrusive": false
+  },
+  "validation": {
+    "status": "VALIDATED",
+    "date": "2027-01-01",
+    "fires_on_vulnerable": false,
+    "silent_on_fixed": null
+  },
+  "lab": {
+    "notes": "",
+    "checkouts": [],
+    "missing": [],
+    "placeholders": []
+  },
+  "covered_by": null,
+  "references": [
+    "https://github.com/vercel/next.js/security/advisories/GHSA-673q-mjm6-r5xr",
+    "https://github.com/vercel/next.js/commit/a4cea6aec5da89d116b8960e113189cf51745d2f",
+    "https://github.com/briskets/CVE-2026-126187-poc"
+  ],
+  "published": "2027-01-01"
+}
